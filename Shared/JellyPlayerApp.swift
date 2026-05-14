@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct JellyPlayerApp: App {
+    @StateObject private var appModel = AppModel()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(appModel: appModel)
         }
     }
 }

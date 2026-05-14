@@ -15,6 +15,20 @@
 		1AB081462FB60F2E001A6999 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB0811B2FB60F1F001A6999 /* ContentView.swift */; };
 		1AB081472FB60F2E001A6999 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1AB0811C2FB60F2E001A6999 /* Assets.xcassets */; };
 		1AB081482FB60F2E001A6999 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1AB0811C2FB60F2E001A6999 /* Assets.xcassets */; };
+		A20000012FB70000001A6999 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000002FB70000001A6999 /* LoginView.swift */; };
+		A20000022FB70000001A6999 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000002FB70000001A6999 /* LoginView.swift */; };
+		A20000032FB70000001A6999 /* MainClientView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000012FB70000001A6999 /* MainClientView.swift */; };
+		A20000042FB70000001A6999 /* MainClientView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000012FB70000001A6999 /* MainClientView.swift */; };
+		A20000052FB70000001A6999 /* MediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022FB70000001A6999 /* MediaViews.swift */; };
+		A20000062FB70000001A6999 /* MediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022FB70000001A6999 /* MediaViews.swift */; };
+		A20000072FB70000001A6999 /* CommonUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000032FB70000001A6999 /* CommonUI.swift */; };
+		A20000082FB70000001A6999 /* CommonUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000032FB70000001A6999 /* CommonUI.swift */; };
+		A20000092FB70000001A6999 /* AppViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042FB70000001A6999 /* AppViewModels.swift */; };
+		A200000A2FB70000001A6999 /* AppViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042FB70000001A6999 /* AppViewModels.swift */; };
+		A200000B2FB70000001A6999 /* JellyfinModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000052FB70000001A6999 /* JellyfinModels.swift */; };
+		A200000C2FB70000001A6999 /* JellyfinModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000052FB70000001A6999 /* JellyfinModels.swift */; };
+		A200000D2FB70000001A6999 /* JellyfinAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000062FB70000001A6999 /* JellyfinAPI.swift */; };
+		A200000E2FB70000001A6999 /* JellyfinAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000062FB70000001A6999 /* JellyfinAPI.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -49,6 +63,13 @@
 		1AB0813C2FB60F2E001A6999 /* Tests macOS.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests macOS.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		1AB081402FB60F2E001A6999 /* Tests_macOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests_macOS.swift; sourceTree = "<group>"; };
 		1AB081422FB60F2E001A6999 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000002FB70000001A6999 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		A10000012FB70000001A6999 /* MainClientView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainClientView.swift; sourceTree = "<group>"; };
+		A10000022FB70000001A6999 /* MediaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaViews.swift; sourceTree = "<group>"; };
+		A10000032FB70000001A6999 /* CommonUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommonUI.swift; sourceTree = "<group>"; };
+		A10000042FB70000001A6999 /* AppViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewModels.swift; sourceTree = "<group>"; };
+		A10000052FB70000001A6999 /* JellyfinModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinModels.swift; sourceTree = "<group>"; };
+		A10000062FB70000001A6999 /* JellyfinAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinAPI.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -83,6 +104,72 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A10000102FB70000001A6999 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				A10000112FB70000001A6999 /* Auth */,
+				A10000122FB70000001A6999 /* Main */,
+				A10000132FB70000001A6999 /* Media */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		A10000112FB70000001A6999 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				A10000002FB70000001A6999 /* LoginView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		A10000122FB70000001A6999 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				A10000012FB70000001A6999 /* MainClientView.swift */,
+			);
+			path = Main;
+			sourceTree = "<group>";
+		};
+		A10000132FB70000001A6999 /* Media */ = {
+			isa = PBXGroup;
+			children = (
+				A10000022FB70000001A6999 /* MediaViews.swift */,
+			);
+			path = Media;
+			sourceTree = "<group>";
+		};
+		A10000142FB70000001A6999 /* SharedUI */ = {
+			isa = PBXGroup;
+			children = (
+				A10000032FB70000001A6999 /* CommonUI.swift */,
+			);
+			path = SharedUI;
+			sourceTree = "<group>";
+		};
+		A10000152FB70000001A6999 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				A10000042FB70000001A6999 /* AppViewModels.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		A10000162FB70000001A6999 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A10000052FB70000001A6999 /* JellyfinModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A10000172FB70000001A6999 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				A10000062FB70000001A6999 /* JellyfinAPI.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
 		1AB081142FB60F1E001A6999 = {
 			isa = PBXGroup;
 			children = (
@@ -100,6 +187,11 @@
 			children = (
 				1AB0811A2FB60F1F001A6999 /* JellyPlayerApp.swift */,
 				1AB0811B2FB60F1F001A6999 /* ContentView.swift */,
+				A10000102FB70000001A6999 /* Features */,
+				A10000142FB70000001A6999 /* SharedUI */,
+				A10000152FB70000001A6999 /* ViewModels */,
+				A10000162FB70000001A6999 /* Models */,
+				A10000172FB70000001A6999 /* Networking */,
 				1AB0811C2FB60F2E001A6999 /* Assets.xcassets */,
 			);
 			path = Shared;
@@ -308,6 +400,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A200000D2FB70000001A6999 /* JellyfinAPI.swift in Sources */,
+				A200000B2FB70000001A6999 /* JellyfinModels.swift in Sources */,
+				A20000092FB70000001A6999 /* AppViewModels.swift in Sources */,
+				A20000072FB70000001A6999 /* CommonUI.swift in Sources */,
+				A20000052FB70000001A6999 /* MediaViews.swift in Sources */,
+				A20000032FB70000001A6999 /* MainClientView.swift in Sources */,
+				A20000012FB70000001A6999 /* LoginView.swift in Sources */,
 				1AB081452FB60F2E001A6999 /* ContentView.swift in Sources */,
 				1AB081432FB60F2E001A6999 /* JellyPlayerApp.swift in Sources */,
 			);
@@ -317,6 +416,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A200000E2FB70000001A6999 /* JellyfinAPI.swift in Sources */,
+				A200000C2FB70000001A6999 /* JellyfinModels.swift in Sources */,
+				A200000A2FB70000001A6999 /* AppViewModels.swift in Sources */,
+				A20000082FB70000001A6999 /* CommonUI.swift in Sources */,
+				A20000062FB70000001A6999 /* MediaViews.swift in Sources */,
+				A20000042FB70000001A6999 /* MainClientView.swift in Sources */,
+				A20000022FB70000001A6999 /* LoginView.swift in Sources */,
 				1AB081462FB60F2E001A6999 /* ContentView.swift in Sources */,
 				1AB081442FB60F2E001A6999 /* JellyPlayerApp.swift in Sources */,
 			);
