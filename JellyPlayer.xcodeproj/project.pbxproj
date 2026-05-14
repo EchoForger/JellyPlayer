@@ -1,0 +1,701 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 50;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1AB081362FB60F2E001A6999 /* Tests_iOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB081352FB60F2E001A6999 /* Tests_iOS.swift */; };
+		1AB081412FB60F2E001A6999 /* Tests_macOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB081402FB60F2E001A6999 /* Tests_macOS.swift */; };
+		1AB081432FB60F2E001A6999 /* JellyPlayerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB0811A2FB60F1F001A6999 /* JellyPlayerApp.swift */; };
+		1AB081442FB60F2E001A6999 /* JellyPlayerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB0811A2FB60F1F001A6999 /* JellyPlayerApp.swift */; };
+		1AB081452FB60F2E001A6999 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB0811B2FB60F1F001A6999 /* ContentView.swift */; };
+		1AB081462FB60F2E001A6999 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB0811B2FB60F1F001A6999 /* ContentView.swift */; };
+		1AB081472FB60F2E001A6999 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1AB0811C2FB60F2E001A6999 /* Assets.xcassets */; };
+		1AB081482FB60F2E001A6999 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1AB0811C2FB60F2E001A6999 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1AB081322FB60F2E001A6999 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1AB081152FB60F1E001A6999 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1AB081202FB60F2E001A6999;
+			remoteInfo = "JellyPlayer (iOS)";
+		};
+		1AB0813D2FB60F2E001A6999 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1AB081152FB60F1E001A6999 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1AB081282FB60F2E001A6999;
+			remoteInfo = "JellyPlayer (macOS)";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1AB0811A2FB60F1F001A6999 /* JellyPlayerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyPlayerApp.swift; sourceTree = "<group>"; };
+		1AB0811B2FB60F1F001A6999 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1AB0811C2FB60F2E001A6999 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1AB081212FB60F2E001A6999 /* JellyPlayer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JellyPlayer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1AB081242FB60F2E001A6999 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1AB081292FB60F2E001A6999 /* JellyPlayer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JellyPlayer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1AB0812B2FB60F2E001A6999 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1AB0812C2FB60F2E001A6999 /* macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = macOS.entitlements; sourceTree = "<group>"; };
+		1AB081312FB60F2E001A6999 /* Tests iOS.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests iOS.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1AB081352FB60F2E001A6999 /* Tests_iOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests_iOS.swift; sourceTree = "<group>"; };
+		1AB081372FB60F2E001A6999 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1AB0813C2FB60F2E001A6999 /* Tests macOS.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests macOS.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1AB081402FB60F2E001A6999 /* Tests_macOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests_macOS.swift; sourceTree = "<group>"; };
+		1AB081422FB60F2E001A6999 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1AB0811E2FB60F2E001A6999 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AB081262FB60F2E001A6999 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AB0812E2FB60F2E001A6999 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AB081392FB60F2E001A6999 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1AB081142FB60F1E001A6999 = {
+			isa = PBXGroup;
+			children = (
+				1AB081192FB60F1F001A6999 /* Shared */,
+				1AB081232FB60F2E001A6999 /* iOS */,
+				1AB0812A2FB60F2E001A6999 /* macOS */,
+				1AB081342FB60F2E001A6999 /* Tests iOS */,
+				1AB0813F2FB60F2E001A6999 /* Tests macOS */,
+				1AB081222FB60F2E001A6999 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1AB081192FB60F1F001A6999 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				1AB0811A2FB60F1F001A6999 /* JellyPlayerApp.swift */,
+				1AB0811B2FB60F1F001A6999 /* ContentView.swift */,
+				1AB0811C2FB60F2E001A6999 /* Assets.xcassets */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		1AB081222FB60F2E001A6999 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1AB081212FB60F2E001A6999 /* JellyPlayer.app */,
+				1AB081292FB60F2E001A6999 /* JellyPlayer.app */,
+				1AB081312FB60F2E001A6999 /* Tests iOS.xctest */,
+				1AB0813C2FB60F2E001A6999 /* Tests macOS.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1AB081232FB60F2E001A6999 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				1AB081242FB60F2E001A6999 /* Info.plist */,
+			);
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		1AB0812A2FB60F2E001A6999 /* macOS */ = {
+			isa = PBXGroup;
+			children = (
+				1AB0812B2FB60F2E001A6999 /* Info.plist */,
+				1AB0812C2FB60F2E001A6999 /* macOS.entitlements */,
+			);
+			path = macOS;
+			sourceTree = "<group>";
+		};
+		1AB081342FB60F2E001A6999 /* Tests iOS */ = {
+			isa = PBXGroup;
+			children = (
+				1AB081352FB60F2E001A6999 /* Tests_iOS.swift */,
+				1AB081372FB60F2E001A6999 /* Info.plist */,
+			);
+			path = "Tests iOS";
+			sourceTree = "<group>";
+		};
+		1AB0813F2FB60F2E001A6999 /* Tests macOS */ = {
+			isa = PBXGroup;
+			children = (
+				1AB081402FB60F2E001A6999 /* Tests_macOS.swift */,
+				1AB081422FB60F2E001A6999 /* Info.plist */,
+			);
+			path = "Tests macOS";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1AB081202FB60F2E001A6999 /* JellyPlayer (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1AB0814B2FB60F2E001A6999 /* Build configuration list for PBXNativeTarget "JellyPlayer (iOS)" */;
+			buildPhases = (
+				1AB0811D2FB60F2E001A6999 /* Sources */,
+				1AB0811E2FB60F2E001A6999 /* Frameworks */,
+				1AB0811F2FB60F2E001A6999 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "JellyPlayer (iOS)";
+			productName = "JellyPlayer (iOS)";
+			productReference = 1AB081212FB60F2E001A6999 /* JellyPlayer.app */;
+			productType = "com.apple.product-type.application";
+		};
+		1AB081282FB60F2E001A6999 /* JellyPlayer (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1AB0814E2FB60F2E001A6999 /* Build configuration list for PBXNativeTarget "JellyPlayer (macOS)" */;
+			buildPhases = (
+				1AB081252FB60F2E001A6999 /* Sources */,
+				1AB081262FB60F2E001A6999 /* Frameworks */,
+				1AB081272FB60F2E001A6999 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "JellyPlayer (macOS)";
+			productName = "JellyPlayer (macOS)";
+			productReference = 1AB081292FB60F2E001A6999 /* JellyPlayer.app */;
+			productType = "com.apple.product-type.application";
+		};
+		1AB081302FB60F2E001A6999 /* Tests iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1AB081512FB60F2E001A6999 /* Build configuration list for PBXNativeTarget "Tests iOS" */;
+			buildPhases = (
+				1AB0812D2FB60F2E001A6999 /* Sources */,
+				1AB0812E2FB60F2E001A6999 /* Frameworks */,
+				1AB0812F2FB60F2E001A6999 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1AB081332FB60F2E001A6999 /* PBXTargetDependency */,
+			);
+			name = "Tests iOS";
+			productName = "Tests iOS";
+			productReference = 1AB081312FB60F2E001A6999 /* Tests iOS.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		1AB0813B2FB60F2E001A6999 /* Tests macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1AB081542FB60F2E001A6999 /* Build configuration list for PBXNativeTarget "Tests macOS" */;
+			buildPhases = (
+				1AB081382FB60F2E001A6999 /* Sources */,
+				1AB081392FB60F2E001A6999 /* Frameworks */,
+				1AB0813A2FB60F2E001A6999 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1AB0813E2FB60F2E001A6999 /* PBXTargetDependency */,
+			);
+			name = "Tests macOS";
+			productName = "Tests macOS";
+			productReference = 1AB0813C2FB60F2E001A6999 /* Tests macOS.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1AB081152FB60F1E001A6999 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1240;
+				LastUpgradeCheck = 1240;
+				TargetAttributes = {
+					1AB081202FB60F2E001A6999 = {
+						CreatedOnToolsVersion = 12.4;
+					};
+					1AB081282FB60F2E001A6999 = {
+						CreatedOnToolsVersion = 12.4;
+					};
+					1AB081302FB60F2E001A6999 = {
+						CreatedOnToolsVersion = 12.4;
+						TestTargetID = 1AB081202FB60F2E001A6999;
+					};
+					1AB0813B2FB60F2E001A6999 = {
+						CreatedOnToolsVersion = 12.4;
+						TestTargetID = 1AB081282FB60F2E001A6999;
+					};
+				};
+			};
+			buildConfigurationList = 1AB081182FB60F1E001A6999 /* Build configuration list for PBXProject "JellyPlayer" */;
+			compatibilityVersion = "Xcode 9.3";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 1AB081142FB60F1E001A6999;
+			productRefGroup = 1AB081222FB60F2E001A6999 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1AB081202FB60F2E001A6999 /* JellyPlayer (iOS) */,
+				1AB081282FB60F2E001A6999 /* JellyPlayer (macOS) */,
+				1AB081302FB60F2E001A6999 /* Tests iOS */,
+				1AB0813B2FB60F2E001A6999 /* Tests macOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1AB0811F2FB60F2E001A6999 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1AB081472FB60F2E001A6999 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AB081272FB60F2E001A6999 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1AB081482FB60F2E001A6999 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AB0812F2FB60F2E001A6999 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AB0813A2FB60F2E001A6999 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1AB0811D2FB60F2E001A6999 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1AB081452FB60F2E001A6999 /* ContentView.swift in Sources */,
+				1AB081432FB60F2E001A6999 /* JellyPlayerApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AB081252FB60F2E001A6999 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1AB081462FB60F2E001A6999 /* ContentView.swift in Sources */,
+				1AB081442FB60F2E001A6999 /* JellyPlayerApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AB0812D2FB60F2E001A6999 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1AB081362FB60F2E001A6999 /* Tests_iOS.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AB081382FB60F2E001A6999 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1AB081412FB60F2E001A6999 /* Tests_macOS.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1AB081332FB60F2E001A6999 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1AB081202FB60F2E001A6999 /* JellyPlayer (iOS) */;
+			targetProxy = 1AB081322FB60F2E001A6999 /* PBXContainerItemProxy */;
+		};
+		1AB0813E2FB60F2E001A6999 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1AB081282FB60F2E001A6999 /* JellyPlayer (macOS) */;
+			targetProxy = 1AB0813D2FB60F2E001A6999 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1AB081492FB60F2E001A6999 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		1AB0814A2FB60F2E001A6999 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		1AB0814C2FB60F2E001A6999 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YL379R6A7S;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = iOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = EchoForger.JellyPlayer;
+				PRODUCT_NAME = JellyPlayer;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1AB0814D2FB60F2E001A6999 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YL379R6A7S;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = iOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = EchoForger.JellyPlayer;
+				PRODUCT_NAME = JellyPlayer;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1AB0814F2FB60F2E001A6999 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = macOS/macOS.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = YL379R6A7S;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				PRODUCT_BUNDLE_IDENTIFIER = EchoForger.JellyPlayer;
+				PRODUCT_NAME = JellyPlayer;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1AB081502FB60F2E001A6999 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = macOS/macOS.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = YL379R6A7S;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				PRODUCT_BUNDLE_IDENTIFIER = EchoForger.JellyPlayer;
+				PRODUCT_NAME = JellyPlayer;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		1AB081522FB60F2E001A6999 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YL379R6A7S;
+				INFOPLIST_FILE = "Tests iOS/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 14.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "EchoForger.Tests-iOS";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "JellyPlayer (iOS)";
+			};
+			name = Debug;
+		};
+		1AB081532FB60F2E001A6999 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YL379R6A7S;
+				INFOPLIST_FILE = "Tests iOS/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 14.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "EchoForger.Tests-iOS";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "JellyPlayer (iOS)";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1AB081552FB60F2E001A6999 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = YL379R6A7S;
+				INFOPLIST_FILE = "Tests macOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.15;
+				PRODUCT_BUNDLE_IDENTIFIER = "EchoForger.Tests-macOS";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = "JellyPlayer (macOS)";
+			};
+			name = Debug;
+		};
+		1AB081562FB60F2E001A6999 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = YL379R6A7S;
+				INFOPLIST_FILE = "Tests macOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.15;
+				PRODUCT_BUNDLE_IDENTIFIER = "EchoForger.Tests-macOS";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = "JellyPlayer (macOS)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1AB081182FB60F1E001A6999 /* Build configuration list for PBXProject "JellyPlayer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1AB081492FB60F2E001A6999 /* Debug */,
+				1AB0814A2FB60F2E001A6999 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1AB0814B2FB60F2E001A6999 /* Build configuration list for PBXNativeTarget "JellyPlayer (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1AB0814C2FB60F2E001A6999 /* Debug */,
+				1AB0814D2FB60F2E001A6999 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1AB0814E2FB60F2E001A6999 /* Build configuration list for PBXNativeTarget "JellyPlayer (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1AB0814F2FB60F2E001A6999 /* Debug */,
+				1AB081502FB60F2E001A6999 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1AB081512FB60F2E001A6999 /* Build configuration list for PBXNativeTarget "Tests iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1AB081522FB60F2E001A6999 /* Debug */,
+				1AB081532FB60F2E001A6999 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1AB081542FB60F2E001A6999 /* Build configuration list for PBXNativeTarget "Tests macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1AB081552FB60F2E001A6999 /* Debug */,
+				1AB081562FB60F2E001A6999 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1AB081152FB60F1E001A6999 /* Project object */;
+}
