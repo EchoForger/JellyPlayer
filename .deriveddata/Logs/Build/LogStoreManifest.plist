@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>logFormatVersion</key>
+	<integer>10</integer>
+	<key>logs</key>
+	<dict>
+		<key>CB58914F-30D3-435F-A334-B9906F23DB66</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>CB58914F-30D3-435F-A334-B9906F23DB66.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>E</string>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>JellyPlayer project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>JellyPlayer (macOS)</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project JellyPlayer with scheme JellyPlayer (macOS) and configuration Debug</string>
+			<key>timeStartedRecording</key>
+			<real>800513706.745368</real>
+			<key>timeStoppedRecording</key>
+			<real>800513711.02762401</real>
+			<key>title</key>
+			<string>Building project JellyPlayer with scheme JellyPlayer (macOS) and configuration Debug</string>
+			<key>uniqueIdentifier</key>
+			<string>CB58914F-30D3-435F-A334-B9906F23DB66</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

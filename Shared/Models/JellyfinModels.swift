@@ -91,6 +91,8 @@ struct MediaItem: Identifiable, Hashable {
     let backdropImageTag: String?
     let parentIndexNumber: Int?
     let indexNumber: Int?
+    let mediaSourceID: String?
+    let mediaContainer: String?
 
     var metadataLine: String {
         var parts: [String] = []
@@ -142,7 +144,9 @@ struct MediaDetail {
             primaryImageTag: primaryImageTag,
             backdropImageTag: backdropImageTag,
             parentIndexNumber: parentIndexNumber,
-            indexNumber: indexNumber
+            indexNumber: indexNumber,
+            mediaSourceID: nil,
+            mediaContainer: nil
         )
     }
 

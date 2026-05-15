@@ -13,7 +13,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if appModel.isRestoringSession {
-                ProgressView("正在恢复会话…")
+                LoadingMessageView(message: "正在恢复会话…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let session = appModel.session {
                 MainClientView(appModel: appModel, session: session)

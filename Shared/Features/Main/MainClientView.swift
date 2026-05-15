@@ -13,17 +13,17 @@ struct MainClientView: View {
         TabView {
             HomeView(api: appModel.api, session: session)
                 .tabItem {
-                    Label("首页", systemImage: "house.fill")
+                    Text("首页")
                 }
 
             SearchView(api: appModel.api)
                 .tabItem {
-                    Label("搜索", systemImage: "magnifyingglass")
+                    Text("搜索")
                 }
 
             SettingsView(appModel: appModel, session: session)
                 .tabItem {
-                    Label("设置", systemImage: "gearshape.fill")
+                    Text("设置")
                 }
         }
     }
@@ -32,19 +32,19 @@ struct MainClientView: View {
 struct HomeView: View {
     let api: JellyfinAPI
     let session: JellyfinSession
-    @StateObject private var viewModel: HomeViewModel
+    @ObservedObject private var viewModel: HomeViewModel
 
     init(api: JellyfinAPI, session: JellyfinSession) {
         self.api = api
         self.session = session
-        _viewModel = StateObject(wrappedValue: HomeViewModel(api: api))
+        _viewModel = ObservedObject(wrappedValue: HomeViewModel(api: api))
     }
 
     var body: some View {
         NavigationView {
             Group {
                 if viewModel.isLoading && viewModel.home == nil {
-                    ProgressView("正在加载媒体库…")
+                    LoadingMessageView(message: "正在加载媒体库…")
                 } else if let home = viewModel.home {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 28) {
@@ -64,9 +64,7 @@ struct HomeView: View {
 
                             if !home.libraries.isEmpty {
                                 VStack(alignment: .leading, spacing: 14) {
-                                    Text("媒体库")
-                                        .font(.title3)
-                                        .bold()
+                                    SubtitleTitleText(text: "媒体库")
                                     ForEach(home.libraries) { library in
                                         NavigationLink(destination: LibraryView(api: api, library: library)) {
                                             HStack {
@@ -78,7 +76,7 @@ struct HomeView: View {
                                                         .foregroundColor(.secondary)
                                                 }
                                                 Spacer()
-                                                Image(systemName: "chevron.right")
+                                                CompatibilityIcon(systemName: "chevron.right", fallbackText: ">")
                                                     .foregroundColor(.secondary)
                                             }
                                             .padding(18)
@@ -100,15 +98,9 @@ struct HomeView: View {
                     )
                 }
             }
-            .navigationTitle("首页")
-            .toolbar {
-                ToolbarItem(placement: .automatic) {
-                    Button("刷新") {
-                        viewModel.load()
-                    }
-                }
-            }
+            .platformNavigationTitle("首页")
         }
+        .singleColumnNavigationStyle()
         .onAppear {
             viewModel.loadIfNeeded()
         }
@@ -126,9 +118,14 @@ struct HomeView: View {
 
     private var headerCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(session.serverName)
-                .font(.title2)
-                .bold()
+            HStack(alignment: .top) {
+                SectionTitleText(text: session.serverName)
+                Spacer()
+                Button("刷新") {
+                    viewModel.load()
+                }
+                .buttonStyle(PrimaryButtonStyle())
+            }
             Text("已连接到 \(session.baseURL.absoluteString)\n当前用户：\(session.username)")
                 .font(.footnote)
                 .foregroundColor(Color.white.opacity(0.9))
@@ -150,40 +147,37 @@ struct HomeView: View {
 struct LibraryView: View {
     let api: JellyfinAPI
     let library: MediaLibrary
-    @StateObject private var viewModel: LibraryViewModel
+    @ObservedObject private var viewModel: LibraryViewModel
 
     init(api: JellyfinAPI, library: MediaLibrary) {
         self.api = api
         self.library = library
-        _viewModel = StateObject(wrappedValue: LibraryViewModel(api: api, library: library))
+        _viewModel = ObservedObject(wrappedValue: LibraryViewModel(api: api, library: library))
     }
-
-    private let columns = [GridItem(.adaptive(minimum: 160), spacing: 16)]
 
     var body: some View {
         ScrollView {
             if viewModel.isLoading && viewModel.items.isEmpty {
-                ProgressView("正在读取 \(library.name)…")
+                LoadingMessageView(message: "正在读取 \(library.name)…")
                     .padding(.top, 40)
             } else if viewModel.items.isEmpty {
                 EmptyStateView(icon: "film", title: "媒体库为空", message: "这里还没有可显示的内容。")
                     .padding(.top, 40)
             } else {
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 18) {
-                    ForEach(viewModel.items) { item in
-                        NavigationLink(destination: MediaDetailView(api: api, itemID: item.id)) {
-                            PosterCard(item: item, api: api)
-                        }
-                        .buttonStyle(PlainButtonStyle())
+                PosterGrid(items: viewModel.items) { item in
+                    NavigationLink(destination: MediaDetailView(api: api, itemID: item.id)) {
+                        PosterCard(item: item, api: api)
                     }
+                    .buttonStyle(PlainButtonStyle())
                 }
                 .padding(20)
             }
         }
-        .navigationTitle(library.name)
+        .platformNavigationTitle(library.name)
         .onAppear {
             viewModel.loadIfNeeded()
         }
+        .singleColumnNavigationStyle()
         .alert(isPresented: Binding(
             get: { viewModel.errorMessage != nil },
             set: { if !$0 { viewModel.errorMessage = nil } }
@@ -199,15 +193,13 @@ struct LibraryView: View {
 
 struct SearchView: View {
     let api: JellyfinAPI
-    @StateObject private var viewModel: SearchViewModel
+    @ObservedObject private var viewModel: SearchViewModel
     @State private var query = ""
 
     init(api: JellyfinAPI) {
         self.api = api
-        _viewModel = StateObject(wrappedValue: SearchViewModel(api: api))
+        _viewModel = ObservedObject(wrappedValue: SearchViewModel(api: api))
     }
-
-    private let columns = [GridItem(.adaptive(minimum: 160), spacing: 16)]
 
     var body: some View {
         NavigationView {
@@ -227,26 +219,25 @@ struct SearchView: View {
                         EmptyStateView(icon: "magnifyingglass", title: "搜索媒体库", message: "输入片名、剧名或单集名称开始搜索。")
                             .padding(.top, 60)
                     } else if viewModel.isLoading {
-                        ProgressView("正在搜索…")
+                        LoadingMessageView(message: "正在搜索…")
                             .padding(.top, 60)
                     } else if viewModel.results.isEmpty {
                         EmptyStateView(icon: "text.magnifyingglass", title: "没有找到结果", message: "试试更短的关键词，或切换到英文原名。")
                             .padding(.top, 60)
                     } else {
-                        LazyVGrid(columns: columns, alignment: .leading, spacing: 18) {
-                            ForEach(viewModel.results) { item in
-                                NavigationLink(destination: MediaDetailView(api: api, itemID: item.id)) {
-                                    PosterCard(item: item, api: api)
-                                }
-                                .buttonStyle(PlainButtonStyle())
+                        PosterGrid(items: viewModel.results) { item in
+                            NavigationLink(destination: MediaDetailView(api: api, itemID: item.id)) {
+                                PosterCard(item: item, api: api)
                             }
+                            .buttonStyle(PlainButtonStyle())
                         }
                         .padding(20)
                     }
                 }
             }
-            .navigationTitle("搜索")
+            .platformNavigationTitle("搜索")
         }
+        .singleColumnNavigationStyle()
         .alert(isPresented: Binding(
             get: { viewModel.errorMessage != nil },
             set: { if !$0 { viewModel.errorMessage = nil } }

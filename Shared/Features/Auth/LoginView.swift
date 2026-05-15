@@ -25,12 +25,12 @@ struct LoginView: View {
                     VStack(spacing: 16) {
                         FormField(title: "服务器") {
                             TextField("https://demo.example.com", text: $serverURL)
-                                .disableAutocorrection(true)
+                                .platformDisableAutocorrection()
                         }
 
                         FormField(title: "用户名") {
                             TextField("请输入用户名", text: $username)
-                                .disableAutocorrection(true)
+                                .platformDisableAutocorrection()
                         }
 
                         FormField(title: "密码") {
@@ -44,7 +44,7 @@ struct LoginView: View {
                     Button(action: login) {
                         HStack {
                             if appModel.isAuthenticating {
-                                ProgressView()
+                                ActivityIndicatorView(tint: .white)
                             }
                             Text(appModel.isAuthenticating ? "登录中…" : "连接并登录")
                                 .fontWeight(.semibold)
@@ -66,7 +66,7 @@ struct LoginView: View {
                 .padding(24)
                 .frame(maxWidth: 760)
             }
-            .navigationTitle("登录")
+            .platformNavigationTitle("登录")
         }
     }
 

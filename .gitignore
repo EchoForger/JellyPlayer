@@ -8,6 +8,7 @@ xcuserdata/
 # Build artifacts
 .build/
 DerivedData/
+.deriveddata/
 
 # SwiftPM
 .swiftpm/

@@ -207,26 +207,51 @@ final class JellyfinAPI {
         }
     }
 
-    func playbackURL(for item: MediaItem) throws -> URL {
+    func preparePlaybackURL(for item: MediaItem, completion: @escaping (Result<URL, Error>) -> Void) {
         guard let session = session else {
-            throw JellyfinError.invalidInput("请先登录 Jellyfin")
+            completion(.failure(JellyfinError.invalidInput("请先登录 Jellyfin")))
+            return
         }
         guard item.type.isPlayable else {
-            throw JellyfinError.invalidResponse("当前媒体类型暂不支持直接播放")
+            completion(.failure(JellyfinError.invalidResponse("当前媒体类型暂不支持直接播放")))
+            return
         }
 
-        var components = URLComponents(url: session.baseURL.appendingPathComponent("Videos/\(item.id)/stream"), resolvingAgainstBaseURL: false)
-        components?.queryItems = [
-            URLQueryItem(name: "static", value: "true"),
-            URLQueryItem(name: "api_key", value: session.accessToken),
-            URLQueryItem(name: "deviceId", value: deviceID)
-        ]
-
-        guard let url = components?.url else {
-            throw JellyfinError.invalidResponse("无法生成播放地址")
+        requestPlaybackInfo(for: item) { [weak self] result in
+            guard let self = self else { return }
+            switch result {
+            case .success(let response):
+                if let url = self.playbackURL(from: response, fallbackItem: item, session: session) {
+                    completion(.success(url))
+                } else {
+                    self.fetchPlaybackItem(itemID: item.id) { fallbackResult in
+                        switch fallbackResult {
+                        case .success(let refreshedItem):
+                            if let url = self.makePlaybackURL(for: refreshedItem, session: session) {
+                                completion(.success(url))
+                            } else {
+                                completion(.failure(JellyfinError.invalidResponse("服务器没有返回可播放的媒体源")))
+                            }
+                        case .failure(let error):
+                            completion(.failure(error))
+                        }
+                    }
+                }
+            case .failure(let error):
+                self.fetchPlaybackItem(itemID: item.id) { fallbackResult in
+                    switch fallbackResult {
+                    case .success(let refreshedItem):
+                        if let url = self.makePlaybackURL(for: refreshedItem, session: session) {
+                            completion(.success(url))
+                        } else {
+                            completion(.failure(error))
+                        }
+                    case .failure:
+                        completion(.failure(error))
+                    }
+                }
+            }
         }
-
-        return url
     }
 
     func imageURL(for item: MediaItem, kind: ArtworkKind) -> URL? {
@@ -266,7 +291,11 @@ final class JellyfinAPI {
         if trimmed.contains("://") {
             candidates = [trimmed]
         } else {
-            candidates = ["https://\(trimmed)", "http://\(trimmed)"]
+            if shouldPreferHTTP(for: trimmed) {
+                candidates = ["http://\(trimmed)", "https://\(trimmed)"]
+            } else {
+                candidates = ["https://\(trimmed)", "http://\(trimmed)"]
+            }
         }
 
         tryNextServerCandidate(candidates, index: 0, lastError: nil, completion: completion)
@@ -304,6 +333,32 @@ final class JellyfinAPI {
             output.removeLast()
         }
         return output
+    }
+
+    private func shouldPreferHTTP(for rawValue: String) -> Bool {
+        let lowercased = rawValue.lowercased()
+        if lowercased.hasPrefix("localhost") || lowercased.contains(".local") {
+            return true
+        }
+
+        guard let host = URL(string: "http://\(rawValue)")?.host?.lowercased() else {
+            return false
+        }
+
+        if host == "localhost" || host == "127.0.0.1" || host == "::1" {
+            return true
+        }
+        if host.hasPrefix("192.168.") || host.hasPrefix("10.") {
+            return true
+        }
+        if host.hasPrefix("172.") {
+            let components = host.split(separator: ".")
+            if components.count > 1, let second = Int(components[1]), (16...31).contains(second) {
+                return true
+            }
+        }
+
+        return false
     }
 
     private func fetchResumeItems(userID: String, completion: @escaping (Result<[MediaItem], Error>) -> Void) {
@@ -357,6 +412,63 @@ final class JellyfinAPI {
         }
     }
 
+    private func fetchPlaybackItem(itemID: String, completion: @escaping (Result<MediaItem, Error>) -> Void) {
+        guard let session = session else {
+            completion(.failure(JellyfinError.invalidInput("请先登录 Jellyfin")))
+            return
+        }
+
+        var query = baseFieldsQueryItems(userID: session.userID)
+        query.append(URLQueryItem(name: "Ids", value: itemID))
+
+        request(path: "/Users/\(session.userID)/Items", queryItems: query, responseType: ItemsResponseDTO.self) { result in
+            switch result {
+            case .success(let response):
+                if let item = response.items.first?.asMediaItem {
+                    completion(.success(item))
+                } else {
+                    completion(.failure(JellyfinError.invalidResponse("未找到可播放媒体源")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
+    private func requestPlaybackInfo(for item: MediaItem, completion: @escaping (Result<PlaybackInfoResponseDTO, Error>) -> Void) {
+        guard let session = session else {
+            completion(.failure(JellyfinError.invalidInput("请先登录 Jellyfin")))
+            return
+        }
+
+        let payload: [String: Any] = [
+            "UserId": session.userID,
+            "MaxStreamingBitrate": 12_000_000,
+            "MaxAudioChannels": 2,
+            "EnableDirectPlay": true,
+            "EnableDirectStream": true,
+            "EnableTranscoding": true,
+            "AllowVideoStreamCopy": true,
+            "AllowAudioStreamCopy": true,
+            "AutoOpenLiveStream": true,
+            "MediaSourceId": item.mediaSourceID as Any
+        ]
+
+        do {
+            let body = try JSONSerialization.data(withJSONObject: payload, options: [])
+            request(
+                path: "/Items/\(item.id)/PlaybackInfo",
+                method: "POST",
+                body: body,
+                responseType: PlaybackInfoResponseDTO.self
+            ) { result in
+                completion(result)
+            }
+        } catch {
+            completion(.failure(error))
+        }
+    }
+
     private func authenticateUser(baseURL: URL, username: String, password: String, completion: @escaping (Result<AuthenticationResponseDTO, Error>) -> Void) {
         do {
             let payload = ["Username": username, "Pw": password]
@@ -378,8 +490,104 @@ final class JellyfinAPI {
     private func baseFieldsQueryItems(userID: String) -> [URLQueryItem] {
         [
             URLQueryItem(name: "UserId", value: userID),
-            URLQueryItem(name: "Fields", value: "Overview,Genres,People,PrimaryImageAspectRatio,BackdropImageTags,ImageTags,ParentIndexNumber,IndexNumber,UserData,RunTimeTicks,ProductionYear")
+            URLQueryItem(name: "Fields", value: "Overview,Genres,People,PrimaryImageAspectRatio,BackdropImageTags,ImageTags,ParentIndexNumber,IndexNumber,UserData,RunTimeTicks,ProductionYear,MediaSources")
         ]
+    }
+
+    private func makePlaybackURL(for item: MediaItem, session: JellyfinSession) -> URL? {
+        let container = item.mediaContainer?.lowercased()
+        let mediaSourceID = item.mediaSourceID
+
+        if isAVPlayerNativeContainer(container) {
+            return buildURL(
+                session: session,
+                path: "Videos/\(item.id)/stream.\(container ?? "mp4")",
+                queryItems: [
+                    URLQueryItem(name: "static", value: "true"),
+                    URLQueryItem(name: "api_key", value: session.accessToken),
+                    URLQueryItem(name: "deviceId", value: deviceID),
+                    URLQueryItem(name: "mediaSourceId", value: mediaSourceID)
+                ]
+            )
+        }
+
+        return buildURL(
+            session: session,
+            path: "Videos/\(item.id)/master.m3u8",
+            queryItems: [
+                URLQueryItem(name: "api_key", value: session.accessToken),
+                URLQueryItem(name: "deviceId", value: deviceID),
+                URLQueryItem(name: "mediaSourceId", value: mediaSourceID),
+                URLQueryItem(name: "VideoCodec", value: "h264"),
+                URLQueryItem(name: "AudioCodec", value: "aac"),
+                URLQueryItem(name: "MaxStreamingBitrate", value: "12000000")
+            ]
+        )
+    }
+
+    private func playbackURL(from response: PlaybackInfoResponseDTO, fallbackItem: MediaItem, session: JellyfinSession) -> URL? {
+        guard let source = response.mediaSources?.first else {
+            return makePlaybackURL(for: fallbackItem, session: session)
+        }
+
+        if let transcodingURL = source.transcodingURL,
+           let url = authenticatedPlaybackURL(from: transcodingURL, session: session) {
+            print("JellyPlayer playback selected transcoding url:", url.absoluteString)
+            return url
+        }
+
+        if let directStreamURL = source.directStreamURL,
+           let url = authenticatedPlaybackURL(from: directStreamURL, session: session) {
+            print("JellyPlayer playback selected direct stream url:", url.absoluteString)
+            return url
+        }
+
+        if let path = source.path,
+           source.supportsDirectPlay == true,
+           isAVPlayerNativeContainer(source.container?.lowercased()),
+           let url = authenticatedPlaybackURL(from: path, session: session) {
+            print("JellyPlayer playback selected direct play path:", url.absoluteString)
+            return url
+        }
+
+        return makePlaybackURL(for: fallbackItem, session: session)
+    }
+
+    private func buildURL(session: JellyfinSession, path: String, queryItems: [URLQueryItem]) -> URL? {
+        var components = URLComponents(url: session.baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
+        components?.queryItems = queryItems.filter { item in
+            item.value != nil && item.value?.isEmpty == false
+        }
+        return components?.url
+    }
+
+    private func isAVPlayerNativeContainer(_ container: String?) -> Bool {
+        guard let container = container else { return false }
+        return ["mp4", "m4v", "mov"].contains(container)
+    }
+
+    private func authenticatedPlaybackURL(from rawPath: String, session: JellyfinSession) -> URL? {
+        let url: URL
+        if let absoluteURL = URL(string: rawPath), absoluteURL.scheme != nil {
+            url = absoluteURL
+        } else {
+            let normalizedPath = rawPath.hasPrefix("/") ? String(rawPath.dropFirst()) : rawPath
+            url = session.baseURL.appendingPathComponent(normalizedPath)
+        }
+
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            return nil
+        }
+
+        var queryItems = components.queryItems ?? []
+        if !queryItems.contains(where: { $0.name.lowercased() == "api_key" }) {
+            queryItems.append(URLQueryItem(name: "api_key", value: session.accessToken))
+        }
+        if !queryItems.contains(where: { $0.name.lowercased() == "deviceid" }) {
+            queryItems.append(URLQueryItem(name: "deviceId", value: deviceID))
+        }
+        components.queryItems = queryItems
+        return components.url
     }
 
     private func request<T: Decodable>(
@@ -570,6 +778,16 @@ struct AuthenticationResponseDTO: Decodable {
     }
 }
 
+struct PlaybackInfoResponseDTO: Decodable {
+    let mediaSources: [MediaSourceDTO]?
+    let playSessionID: String?
+
+    enum CodingKeys: String, CodingKey {
+        case mediaSources = "MediaSources"
+        case playSessionID = "PlaySessionId"
+    }
+}
+
 struct UserDTO: Decodable {
     let id: String
     let name: String?
@@ -603,6 +821,7 @@ struct ItemDTO: Decodable {
     let collectionType: String?
     let parentIndexNumber: Int?
     let indexNumber: Int?
+    let mediaSources: [MediaSourceDTO]?
 
     enum CodingKeys: String, CodingKey {
         case id = "Id"
@@ -619,6 +838,7 @@ struct ItemDTO: Decodable {
         case collectionType = "CollectionType"
         case parentIndexNumber = "ParentIndexNumber"
         case indexNumber = "IndexNumber"
+        case mediaSources = "MediaSources"
     }
 
     var type: MediaItemType {
@@ -637,7 +857,9 @@ struct ItemDTO: Decodable {
             primaryImageTag: imageTags?.primary,
             backdropImageTag: backdropImageTags?.first,
             parentIndexNumber: parentIndexNumber,
-            indexNumber: indexNumber
+            indexNumber: indexNumber,
+            mediaSourceID: mediaSources?.first?.id,
+            mediaContainer: mediaSources?.first?.container
         )
     }
 
@@ -682,5 +904,27 @@ struct PersonDTO: Decodable {
     enum CodingKeys: String, CodingKey {
         case name = "Name"
         case role = "Role"
+    }
+}
+
+struct MediaSourceDTO: Decodable {
+    let id: String?
+    let container: String?
+    let directStreamURL: String?
+    let transcodingURL: String?
+    let path: String?
+    let supportsDirectPlay: Bool?
+    let supportsDirectStream: Bool?
+    let supportsTranscoding: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case id = "Id"
+        case container = "Container"
+        case directStreamURL = "DirectStreamUrl"
+        case transcodingURL = "TranscodingUrl"
+        case path = "Path"
+        case supportsDirectPlay = "SupportsDirectPlay"
+        case supportsDirectStream = "SupportsDirectStream"
+        case supportsTranscoding = "SupportsTranscoding"
     }
 }

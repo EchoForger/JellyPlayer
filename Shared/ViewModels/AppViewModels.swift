@@ -247,7 +247,7 @@ final class MediaDetailViewModel: ObservableObject {
     }
 }
 
-final class PlayerViewModel: ObservableObject {
+final class PlayerViewModel: NSObject, ObservableObject {
     @Published var player: AVPlayer?
     @Published var isLoading = false
     @Published var errorMessage: String?
@@ -255,31 +255,91 @@ final class PlayerViewModel: ObservableObject {
     private let api: JellyfinAPI
     private let item: MediaItem
     private var didPrepare = false
+    private var observedItem: AVPlayerItem?
 
     init(api: JellyfinAPI, item: MediaItem) {
         self.api = api
         self.item = item
+        super.init()
     }
 
     func prepareIfNeeded() {
         guard !didPrepare else { return }
         isLoading = true
-
-        do {
-            let url = try api.playbackURL(for: item)
-            let player = AVPlayer(url: url)
-            self.player = player
-            self.isLoading = false
-            self.didPrepare = true
-            player.play()
-        } catch {
-            self.isLoading = false
-            self.errorMessage = JellyfinError.readableMessage(for: error)
+        api.preparePlaybackURL(for: item) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                switch result {
+                case .success(let url):
+                    let playerItem = AVPlayerItem(url: url)
+                    self.installObservers(for: playerItem)
+                    let player = AVPlayer(playerItem: playerItem)
+                    self.player = player
+                    self.isLoading = false
+                    self.didPrepare = true
+                    player.play()
+                case .failure(let error):
+                    self.isLoading = false
+                    self.errorMessage = JellyfinError.readableMessage(for: error)
+                }
+            }
         }
     }
 
     func stop() {
+        if let observedItem = observedItem {
+            observedItem.removeObserver(self, forKeyPath: #keyPath(AVPlayerItem.status), context: nil)
+            NotificationCenter.default.removeObserver(self, name: .AVPlayerItemFailedToPlayToEndTime, object: observedItem)
+        }
+        observedItem = nil
         player?.pause()
         player = nil
+    }
+
+    private func installObservers(for item: AVPlayerItem) {
+        observedItem = item
+        item.addObserver(self, forKeyPath: #keyPath(AVPlayerItem.status), options: [.new, .initial], context: nil)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handlePlayerItemFailedToPlayToEnd(_:)),
+            name: .AVPlayerItemFailedToPlayToEndTime,
+            object: item
+        )
+    }
+
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+        guard keyPath == #keyPath(AVPlayerItem.status),
+              let item = object as? AVPlayerItem else {
+            return
+        }
+
+        DispatchQueue.main.async {
+            switch item.status {
+            case .readyToPlay:
+                self.errorMessage = nil
+            case .failed:
+                self.isLoading = false
+                self.errorMessage = item.error?.localizedDescription ?? "播放器无法识别这个视频流"
+            case .unknown:
+                break
+            @unknown default:
+                break
+            }
+        }
+    }
+
+    @objc private func handlePlayerItemFailedToPlayToEnd(_ notification: Notification) {
+        DispatchQueue.main.async {
+            if let error = notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error {
+                self.errorMessage = JellyfinError.readableMessage(for: error)
+            } else {
+                self.errorMessage = "视频播放失败"
+            }
+            self.isLoading = false
+        }
+    }
+
+    deinit {
+        stop()
     }
 }

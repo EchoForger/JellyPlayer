@@ -13,9 +13,7 @@ struct MediaRail: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(title)
-                .font(.title3)
-                .bold()
+            SubtitleTitleText(text: title)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 16) {
@@ -57,84 +55,46 @@ struct PosterCard: View {
 struct MediaDetailView: View {
     let api: JellyfinAPI
     let itemID: String
-    @StateObject private var viewModel: MediaDetailViewModel
+    @ObservedObject private var viewModel: MediaDetailViewModel
 
     init(api: JellyfinAPI, itemID: String) {
         self.api = api
         self.itemID = itemID
-        _viewModel = StateObject(wrappedValue: MediaDetailViewModel(api: api, itemID: itemID))
+        _viewModel = ObservedObject(wrappedValue: MediaDetailViewModel(api: api, itemID: itemID))
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if let detail = viewModel.detail {
-                    RemoteArtworkView(
-                        url: api.imageURL(for: detail.asMediaItem, kind: .backdrop)
-                            ?? api.imageURL(for: detail.asMediaItem, kind: .primary)
-                    )
-                    .frame(height: 260)
-                    .cornerRadius(26)
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(detail.name)
-                            .font(.largeTitle)
-                            .bold()
-                        Text(detail.metadataLine)
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        if let overview = detail.overview, !overview.isEmpty {
-                            Text(overview)
-                                .font(.body)
-                        }
-                    }
-
-                    if detail.playableMediaItem != nil {
-                        Button(action: {
+                    if detail.type == .series {
+                        SeriesDetailSection(
+                            api: api,
+                            detail: detail,
+                            episodes: viewModel.episodes
+                        ) { episode in
+                            viewModel.selectedPlayableItem = episode
                             viewModel.isPresentingPlayer = true
-                        }) {
-                            Label("播放", systemImage: "play.fill")
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
                         }
-                        .buttonStyle(PrimaryButtonStyle())
-                    }
-
-                    if !detail.genres.isEmpty {
-                        MetaSection(title: "类型", text: detail.genres.joined(separator: " · "))
-                    }
-
-                    if !detail.people.isEmpty {
-                        MetaSection(title: "演职员", text: detail.people.map { $0.name }.joined(separator: " · "))
-                    }
-
-                    if !viewModel.episodes.isEmpty {
-                        VStack(alignment: .leading, spacing: 14) {
-                            Text("剧集")
-                                .font(.title3)
-                                .bold()
-                            ForEach(viewModel.episodes) { episode in
-                                EpisodeRow(api: api, episode: episode) {
-                                    viewModel.selectedPlayableItem = episode
-                                    viewModel.isPresentingPlayer = true
-                                }
-                            }
+                    } else {
+                        DefaultDetailSection(detail: detail, api: api) {
+                            viewModel.isPresentingPlayer = true
                         }
                     }
                 } else if viewModel.isLoading {
-                    ProgressView("正在加载详情…")
+                    LoadingMessageView(message: "正在加载详情…")
                         .frame(maxWidth: .infinity, minHeight: 280)
                 } else {
-                    EmptyStateView(icon: "film.stack", title: "无法加载详情", message: "这个条目可能已经被服务器移除。")
+                    EmptyStateView(icon: "film", title: "无法加载详情", message: "这个条目可能已经被服务器移除。")
                 }
             }
             .padding(20)
         }
-        .navigationTitle("详情")
+        .platformNavigationTitle("详情")
         .onAppear {
             viewModel.loadIfNeeded()
         }
-        .sheet(isPresented: $viewModel.isPresentingPlayer) {
+        .playerPresentation(isPresented: $viewModel.isPresentingPlayer) {
             if let item = viewModel.selectedPlaybackCandidate {
                 PlayerView(api: api, item: item)
             }
@@ -152,31 +112,174 @@ struct MediaDetailView: View {
     }
 }
 
-struct EpisodeRow: View {
+struct DefaultDetailSection: View {
+    let detail: MediaDetail
     let api: JellyfinAPI
+    let playAction: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            RemoteArtworkView(
+                url: api.imageURL(for: detail.asMediaItem, kind: .backdrop)
+                    ?? api.imageURL(for: detail.asMediaItem, kind: .primary)
+            )
+            .frame(height: 260)
+            .cornerRadius(26)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text(detail.name)
+                    .font(.largeTitle)
+                    .bold()
+                Text(detail.metadataLine)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                if let overview = detail.overview, !overview.isEmpty {
+                    Text(overview)
+                        .font(.body)
+                }
+            }
+
+            if detail.playableMediaItem != nil {
+                Button(action: playAction) {
+                    IconTextRow(text: "播放", systemName: "play.fill", fallbackText: "▶")
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                }
+                .buttonStyle(PrimaryButtonStyle())
+            }
+
+            if !detail.genres.isEmpty {
+                MetaSection(title: "类型", text: detail.genres.joined(separator: " · "))
+            }
+
+            if !detail.people.isEmpty {
+                MetaSection(title: "演职员", text: detail.people.map { $0.name }.joined(separator: " · "))
+            }
+        }
+    }
+}
+
+struct SeriesDetailSection: View {
+    let api: JellyfinAPI
+    let detail: MediaDetail
+    let episodes: [MediaItem]
+    let playAction: (MediaItem) -> Void
+
+    private var resumeEpisode: MediaItem? {
+        episodes.first {
+            guard let progress = $0.playedPercentage else { return false }
+            return progress > 0 && progress < 95
+        }
+    }
+
+    private var primaryEpisode: MediaItem? {
+        resumeEpisode ?? episodes.first
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            HStack(alignment: .top, spacing: 18) {
+                RemoteArtworkView(url: api.imageURL(for: detail.asMediaItem, kind: .primary))
+                    .frame(width: 120, height: 176)
+                    .cornerRadius(20)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(detail.name)
+                        .font(.largeTitle)
+                        .bold()
+
+                    if !detail.metadataLine.isEmpty {
+                        Text(detail.metadataLine)
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+
+                    if let overview = detail.overview, !overview.isEmpty {
+                        Text(overview)
+                            .font(.body)
+                            .foregroundColor(.secondary)
+                            .lineLimit(6)
+                    }
+
+                    if let episode = primaryEpisode {
+                        Button(action: {
+                            playAction(episode)
+                        }) {
+                            IconTextRow(
+                                text: resumeEpisode == nil ? "播放第一集" : "继续观看",
+                                systemName: "play.fill",
+                                fallbackText: "▶"
+                            )
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                    }
+                }
+            }
+            .padding(18)
+            .background(Color.secondary.opacity(0.08))
+            .cornerRadius(24)
+
+            if !detail.genres.isEmpty {
+                MetaSection(title: "类型", text: detail.genres.joined(separator: " · "))
+            }
+
+            if !detail.people.isEmpty {
+                MetaSection(title: "演职员", text: detail.people.map { $0.name }.joined(separator: " · "))
+            }
+
+            if !episodes.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    SubtitleTitleText(text: "剧集")
+                    ForEach(episodes) { episode in
+                        EpisodeRow(episode: episode) {
+                            playAction(episode)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct EpisodeRow: View {
     let episode: MediaItem
     let playAction: () -> Void
 
     var body: some View {
         HStack(spacing: 14) {
-            RemoteArtworkView(url: api.imageURL(for: episode, kind: .primary))
-                .frame(width: 120, height: 70)
-                .cornerRadius(12)
+            Text(episodeCode)
+                .font(.caption)
+                .fontWeight(.bold)
+                .foregroundColor(.blue)
+                .frame(width: 58, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(episode.name)
                     .font(.headline)
-                Text(episode.metadataLine)
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-                    .lineLimit(2)
+                if !episode.metadataLine.isEmpty {
+                    Text(episode.metadataLine)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+                if let overview = episode.overview, !overview.isEmpty {
+                    Text(overview)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                }
+                if let playedPercentage = episode.playedPercentage, playedPercentage > 0 {
+                    LinearProgressBar(value: playedPercentage / 100.0)
+                }
             }
 
-            Spacer()
+            Spacer(minLength: 12)
 
             Button(action: playAction) {
-                Image(systemName: "play.circle.fill")
-                    .font(.title2)
+                CompatibilityIcon(systemName: "play.circle.fill", fallbackText: "▶")
+                    .font(.system(size: 24, weight: .bold))
             }
             .buttonStyle(PlainButtonStyle())
         }
@@ -184,44 +287,47 @@ struct EpisodeRow: View {
         .background(Color.secondary.opacity(0.08))
         .cornerRadius(18)
     }
+
+    private var episodeCode: String {
+        if let season = episode.parentIndexNumber, let number = episode.indexNumber {
+            return "S\(season)E\(number)"
+        }
+        return "EP"
+    }
 }
 
 struct PlayerView: View {
     let api: JellyfinAPI
     let item: MediaItem
     @Environment(\.presentationMode) private var presentationMode
-    @StateObject private var viewModel: PlayerViewModel
+    @ObservedObject private var viewModel: PlayerViewModel
 
     init(api: JellyfinAPI, item: MediaItem) {
         self.api = api
         self.item = item
-        _viewModel = StateObject(wrappedValue: PlayerViewModel(api: api, item: item))
+        _viewModel = ObservedObject(wrappedValue: PlayerViewModel(api: api, item: item))
     }
 
     var body: some View {
-        NavigationView {
-            ZStack {
-                Color.black.edgesIgnoringSafeArea(.all)
+        ZStack {
+            Color.black.edgesIgnoringSafeArea(.all)
 
-                if let player = viewModel.player {
-                    VideoPlayer(player: player)
-                        .edgesIgnoringSafeArea(.all)
-                } else if viewModel.isLoading {
-                    ProgressView("正在准备播放…")
-                } else {
-                    EmptyStateView(icon: "play.slash.fill", title: "无法播放", message: viewModel.errorMessage ?? "当前媒体无法播放")
+            if let player = viewModel.player {
+                PlatformVideoPlayer(player: player)
+                    .edgesIgnoringSafeArea(.all)
+            } else if viewModel.isLoading {
+                VStack(spacing: 16) {
+                    ActivityIndicatorView(tint: .white)
+                    Text("正在准备播放…")
                         .foregroundColor(.white)
                 }
-            }
-            .navigationTitle(item.name)
-            .toolbar {
-                ToolbarItem(placement: .automatic) {
-                    Button("关闭") {
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                }
+            } else {
+                EmptyStateView(icon: "play.slash.fill", title: "无法播放", message: viewModel.errorMessage ?? "当前媒体无法播放")
+                    .foregroundColor(.white)
             }
         }
+        .overlay(playerTopOverlay, alignment: .top)
+        .playerStatusBarHidden()
         .onAppear {
             viewModel.prepareIfNeeded()
         }
@@ -229,7 +335,85 @@ struct PlayerView: View {
             viewModel.stop()
         }
     }
+
+    private var playerTopOverlay: some View {
+        VStack(spacing: 0) {
+            LinearGradient(
+                gradient: Gradient(colors: [Color.black.opacity(0.85), Color.black.opacity(0)]),
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 120)
+            .overlay(topBarContent, alignment: .top)
+            Spacer()
+        }
+    }
+
+    private var topBarContent: some View {
+        HStack(spacing: 12) {
+            Button(action: {
+                presentationMode.wrappedValue.dismiss()
+            }) {
+                CompatibilityIcon(systemName: "xmark", fallbackText: "×")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .frame(width: 36, height: 36)
+                    .background(Color.white.opacity(0.16))
+                    .clipShape(Circle())
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.name)
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                if let errorMessage = viewModel.errorMessage, !errorMessage.isEmpty {
+                    Text(errorMessage)
+                        .font(.caption)
+                        .foregroundColor(Color.white.opacity(0.8))
+                        .lineLimit(2)
+                }
+            }
+
+            Spacer()
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 18)
+    }
 }
+
+struct PlatformVideoPlayer: View {
+    let player: AVPlayer
+
+    var body: some View {
+#if os(iOS)
+        if #available(iOS 14.0, *) {
+            VideoPlayer(player: player)
+        } else {
+            EmptyView()
+        }
+#elseif os(macOS)
+        LegacyMacVideoPlayer(player: player)
+#endif
+    }
+}
+
+#if os(macOS)
+private struct LegacyMacVideoPlayer: NSViewRepresentable {
+    let player: AVPlayer
+
+    func makeNSView(context: Context) -> AVPlayerView {
+        let view = AVPlayerView()
+        view.controlsStyle = .floating
+        view.player = player
+        return view
+    }
+
+    func updateNSView(_ nsView: AVPlayerView, context: Context) {
+        nsView.player = player
+    }
+}
+#endif
 
 struct SettingsView: View {
     @ObservedObject var appModel: AppModel
@@ -256,7 +440,8 @@ struct SettingsView: View {
                     .foregroundColor(.red)
                 }
             }
-            .navigationTitle("设置")
+            .platformNavigationTitle("设置")
         }
+        .singleColumnNavigationStyle()
     }
 }
