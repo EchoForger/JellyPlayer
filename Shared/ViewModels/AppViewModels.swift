@@ -15,9 +15,14 @@ final class AppModel: ObservableObject {
     let api = JellyfinAPI()
     private let sessionStore = SessionStore()
     private let keychain = KeychainStore()
+    private let loginDraftStore = LoginDraftStore()
 
     init() {
         restoreSession()
+    }
+
+    var preferredLoginDraft: LoginDraft? {
+        loginDraftStore.load()
     }
 
     func restoreSession() {
@@ -46,6 +51,12 @@ final class AppModel: ObservableObject {
                     do {
                         try self.keychain.saveToken(session.accessToken, for: session.tokenKey)
                         self.sessionStore.save(session.withoutToken)
+                        self.loginDraftStore.save(
+                            LoginDraft(
+                                serverURL: session.baseURL.absoluteString,
+                                username: session.username
+                            )
+                        )
                         self.session = session
                     } catch {
                         self.activeErrorMessage = JellyfinError.readableMessage(for: error)
@@ -64,6 +75,23 @@ final class AppModel: ObservableObject {
         sessionStore.clear()
         api.updateSession(nil)
         session = nil
+    }
+}
+
+struct LoginDraftStore {
+    private let key = "jellyplayer.login.draft"
+
+    func load() -> LoginDraft? {
+        guard let data = UserDefaults.standard.data(forKey: key) else {
+            return nil
+        }
+        return try? JSONDecoder().decode(LoginDraft.self, from: data)
+    }
+
+    func save(_ draft: LoginDraft) {
+        if let data = try? JSONEncoder().encode(draft) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
     }
 }
 

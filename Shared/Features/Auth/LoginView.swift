@@ -13,8 +13,9 @@ struct LoginView: View {
 
     init(appModel: AppModel) {
         self.appModel = appModel
-        _serverURL = State(initialValue: LoginDefaults.serverURL)
-        _username = State(initialValue: LoginDefaults.username)
+        let preferredDraft = appModel.preferredLoginDraft
+        _serverURL = State(initialValue: preferredDraft?.serverURL.isEmpty == false ? preferredDraft?.serverURL ?? "" : LoginDefaults.serverURL)
+        _username = State(initialValue: preferredDraft?.username.isEmpty == false ? preferredDraft?.username ?? "" : LoginDefaults.username)
         _password = State(initialValue: LoginDefaults.password)
     }
 
@@ -65,7 +66,8 @@ struct LoginView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         TipRow(icon: "network", text: "自动规范化服务器地址并探测 https / http")
                         TipRow(icon: "key.fill", text: "保存登录态，下次打开自动恢复")
-                        TipRow(icon: "play.rectangle.fill", text: "首页包含继续观看、最近电影、最近剧集和媒体库入口")
+                        TipRow(icon: "person.crop.circle.badge.clock", text: "记住最近一次成功登录的服务器与用户名")
+                        TipRow(icon: "play.rectangle.fill", text: "首页包含继续观看、接下来观看、最近电影、最近剧集和媒体库入口")
                     }
                     .font(.footnote)
                     .foregroundColor(.secondary)

@@ -66,6 +66,7 @@ final class JellyfinAPI {
 
         let group = DispatchGroup()
         var resumeItems: [MediaItem] = []
+        var nextUpItems: [MediaItem] = []
         var latestMovies: [MediaItem] = []
         var latestEpisodes: [MediaItem] = []
         var libraries: [MediaLibrary] = []
@@ -74,6 +75,13 @@ final class JellyfinAPI {
         group.enter()
         fetchResumeItems(userID: session.userID) {
             if case .success(let items) = $0 { resumeItems = items }
+            if case .failure(let error) = $0, firstError == nil { firstError = error }
+            group.leave()
+        }
+
+        group.enter()
+        fetchNextUpItems(userID: session.userID) {
+            if case .success(let items) = $0 { nextUpItems = items }
             if case .failure(let error) = $0, firstError == nil { firstError = error }
             group.leave()
         }
@@ -101,11 +109,12 @@ final class JellyfinAPI {
 
         group.notify(queue: .main) {
             if let error = firstError,
-               resumeItems.isEmpty && latestMovies.isEmpty && latestEpisodes.isEmpty && libraries.isEmpty {
+               resumeItems.isEmpty && nextUpItems.isEmpty && latestMovies.isEmpty && latestEpisodes.isEmpty && libraries.isEmpty {
                 completion(.failure(error))
             } else {
                 completion(.success(HomePayload(
                     resumeItems: resumeItems,
+                    nextUpItems: nextUpItems,
                     latestMovies: latestMovies,
                     latestEpisodes: latestEpisodes,
                     libraries: libraries
@@ -388,6 +397,23 @@ final class JellyfinAPI {
             switch result {
             case .success(let items):
                 completion(.success(items.map { $0.asMediaItem }))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
+    private func fetchNextUpItems(userID: String, completion: @escaping (Result<[MediaItem], Error>) -> Void) {
+        request(
+            path: "/Shows/NextUp",
+            queryItems: baseFieldsQueryItems(userID: userID) + [
+                URLQueryItem(name: "Limit", value: "12")
+            ],
+            responseType: ItemsResponseDTO.self
+        ) { result in
+            switch result {
+            case .success(let response):
+                completion(.success(response.items.map { $0.asMediaItem }))
             case .failure(let error):
                 completion(.failure(error))
             }

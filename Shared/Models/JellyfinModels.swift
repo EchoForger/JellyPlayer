@@ -45,9 +45,15 @@ struct StoredSession: Codable {
 
 struct HomePayload {
     let resumeItems: [MediaItem]
+    let nextUpItems: [MediaItem]
     let latestMovies: [MediaItem]
     let latestEpisodes: [MediaItem]
     let libraries: [MediaLibrary]
+}
+
+struct LoginDraft: Codable {
+    let serverURL: String
+    let username: String
 }
 
 struct MediaLibrary: Identifiable {

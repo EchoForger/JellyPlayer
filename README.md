@@ -1,6 +1,6 @@
 # JellyPlayer
 
-![JellyPlayer 设计稿](design/ChatGPT%20Image%20May%2015,%202026,%2001_38_06%20PM.png)
+![JellyPlayer 设计稿](design/cover.png)
 
 JellyPlayer 是一个面向 `Jellyfin` 的原生客户端原型，目标是在 `macOS`、`iOS` 以及后续更多 Apple 平台上，提供更现代、更沉浸的媒体浏览与播放体验。
 

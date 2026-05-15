@@ -89,6 +89,17 @@ struct LoadingMessageView: View {
     }
 }
 
+enum JellyPlayerTheme {
+    static let backgroundTop = Color(red: 8 / 255, green: 14 / 255, blue: 28 / 255)
+    static let backgroundBottom = Color(red: 5 / 255, green: 8 / 255, blue: 18 / 255)
+    static let panel = Color.white.opacity(0.06)
+    static let panelStrong = Color.white.opacity(0.1)
+    static let border = Color.white.opacity(0.08)
+    static let accentStart = Color(red: 119 / 255, green: 108 / 255, blue: 255 / 255)
+    static let accentEnd = Color(red: 69 / 255, green: 201 / 255, blue: 255 / 255)
+    static let mutedText = Color.white.opacity(0.68)
+}
+
 struct PlatformScrollableContainer<Content: View>: View {
     let axes: Axis.Set
     let showsIndicators: Bool
@@ -157,7 +168,8 @@ struct SectionTitleText: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 22, weight: .bold))
+            .font(.system(size: 24, weight: .bold, design: .rounded))
+            .foregroundColor(.white)
     }
 }
 
@@ -166,7 +178,52 @@ struct SubtitleTitleText: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 18, weight: .bold))
+            .font(.system(size: 20, weight: .bold, design: .rounded))
+            .foregroundColor(.white)
+    }
+}
+
+struct JellyPlayerWordmark: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            gradient: Gradient(colors: [JellyPlayerTheme.accentStart, JellyPlayerTheme.accentEnd]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 38, height: 38)
+
+                Text("J")
+                    .font(.system(size: 22, weight: .black, design: .rounded))
+                    .foregroundColor(Color.black.opacity(0.78))
+            }
+
+            Text("JellyPlayer")
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .foregroundColor(.white)
+        }
+    }
+}
+
+struct PanelSurfaceModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .background(JellyPlayerTheme.panel)
+            .overlay(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .stroke(JellyPlayerTheme.border, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+extension View {
+    func panelSurface() -> some View {
+        modifier(PanelSurfaceModifier())
     }
 }
 
@@ -259,6 +316,27 @@ struct SettingsRow: View {
     }
 }
 
+struct SettingsButtonRow: View {
+    let title: String
+    let buttonTitle: String
+    let value: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                Text(value)
+                    .foregroundColor(.secondary)
+                    .font(.footnote)
+                    .multilineTextAlignment(.leading)
+            }
+            Spacer()
+            Button(buttonTitle, action: action)
+        }
+    }
+}
+
 struct TipRow: View {
     let icon: String
     let text: String
@@ -266,7 +344,9 @@ struct TipRow: View {
     var body: some View {
         HStack(spacing: 10) {
             CompatibilityIcon(systemName: icon, fallbackText: "•")
+                .foregroundColor(.white)
             Text(text)
+                .foregroundColor(JellyPlayerTheme.mutedText)
         }
     }
 }
@@ -280,11 +360,13 @@ struct EmptyStateView: View {
         VStack(spacing: 12) {
             CompatibilityIcon(systemName: icon, fallbackText: "•")
                 .font(.system(size: 34, weight: .bold))
+                .foregroundColor(.white)
             Text(title)
                 .font(.headline)
+                .foregroundColor(.white)
             Text(message)
                 .font(.footnote)
-                .foregroundColor(.secondary)
+                .foregroundColor(JellyPlayerTheme.mutedText)
                 .multilineTextAlignment(.center)
         }
         .padding(24)
@@ -332,6 +414,17 @@ extension View {
     }
 }
 
+enum PlatformClipboard {
+    static func copy(_ text: String) {
+#if os(iOS)
+        UIPasteboard.general.string = text
+#elseif os(macOS)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+#endif
+    }
+}
+
 struct PlayerPresentationModifier<PresentedContent: View>: ViewModifier {
     @Binding var isPresented: Bool
     let presentedContent: () -> PresentedContent
@@ -372,7 +465,16 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundColor(.white)
-            .background(configuration.isPressed ? Color.blue.opacity(0.75) : Color.blue)
+            .background(
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        configuration.isPressed ? JellyPlayerTheme.accentStart.opacity(0.8) : JellyPlayerTheme.accentStart,
+                        configuration.isPressed ? JellyPlayerTheme.accentEnd.opacity(0.8) : JellyPlayerTheme.accentEnd
+                    ]),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
             .cornerRadius(14)
     }
 }
