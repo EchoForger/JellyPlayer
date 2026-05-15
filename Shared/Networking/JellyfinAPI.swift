@@ -691,6 +691,24 @@ enum JellyfinError: LocalizedError {
         if let jellyfinError = error as? JellyfinError {
             return jellyfinError.errorDescription ?? "发生未知错误"
         }
+
+        if let urlError = error as? URLError {
+            switch urlError.code {
+            case .cannotFindHost, .dnsLookupFailed:
+                return "找不到服务器主机，请检查地址是否填写正确。"
+            case .cannotConnectToHost:
+                return "已找到服务器地址，但无法建立连接。请确认 Jellyfin 已启动，并且正在监听这个端口。"
+            case .timedOut:
+                return "连接服务器超时，请检查 Jellyfin 是否正在运行，或稍后重试。"
+            case .notConnectedToInternet:
+                return "当前网络不可用，请检查网络连接。"
+            case .appTransportSecurityRequiresSecureConnection:
+                return "当前连接被系统安全策略拦截，请尝试使用 http:// 或 https:// 完整地址。"
+            default:
+                break
+            }
+        }
+
         return error.localizedDescription
     }
 }

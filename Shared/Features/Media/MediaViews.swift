@@ -15,7 +15,7 @@ struct MediaRail: View {
         VStack(alignment: .leading, spacing: 14) {
             SubtitleTitleText(text: title)
 
-            ScrollView(.horizontal, showsIndicators: false) {
+            PlatformScrollableContainer(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 16) {
                     ForEach(items) { item in
                         NavigationLink(destination: MediaDetailView(api: api, itemID: item.id)) {
@@ -28,6 +28,14 @@ struct MediaRail: View {
             }
         }
     }
+}
+
+private func presentPlayback(api: JellyfinAPI, item: MediaItem, isPresented: Binding<Bool>) {
+#if os(macOS)
+    PlayerWindowCoordinator.shared.presentPlayer(api: api, item: item)
+#else
+    isPresented.wrappedValue = true
+#endif
 }
 
 struct PosterCard: View {
@@ -64,7 +72,7 @@ struct MediaDetailView: View {
     }
 
     var body: some View {
-        ScrollView {
+        PlatformScrollableContainer {
             VStack(alignment: .leading, spacing: 20) {
                 if let detail = viewModel.detail {
                     if detail.type == .series {
@@ -74,11 +82,13 @@ struct MediaDetailView: View {
                             episodes: viewModel.episodes
                         ) { episode in
                             viewModel.selectedPlayableItem = episode
-                            viewModel.isPresentingPlayer = true
+                            presentPlayback(api: api, item: episode, isPresented: $viewModel.isPresentingPlayer)
                         }
                     } else {
                         DefaultDetailSection(detail: detail, api: api) {
-                            viewModel.isPresentingPlayer = true
+                            if let item = viewModel.selectedPlaybackCandidate {
+                                presentPlayback(api: api, item: item, isPresented: $viewModel.isPresentingPlayer)
+                            }
                         }
                     }
                 } else if viewModel.isLoading {
@@ -301,10 +311,12 @@ struct PlayerView: View {
     let item: MediaItem
     @Environment(\.presentationMode) private var presentationMode
     @ObservedObject private var viewModel: PlayerViewModel
+    let allowsInlineDismiss: Bool
 
-    init(api: JellyfinAPI, item: MediaItem) {
+    init(api: JellyfinAPI, item: MediaItem, allowsInlineDismiss: Bool = true) {
         self.api = api
         self.item = item
+        self.allowsInlineDismiss = allowsInlineDismiss
         _viewModel = ObservedObject(wrappedValue: PlayerViewModel(api: api, item: item))
     }
 
@@ -351,15 +363,17 @@ struct PlayerView: View {
 
     private var topBarContent: some View {
         HStack(spacing: 12) {
-            Button(action: {
-                presentationMode.wrappedValue.dismiss()
-            }) {
-                CompatibilityIcon(systemName: "xmark", fallbackText: "×")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(width: 36, height: 36)
-                    .background(Color.white.opacity(0.16))
-                    .clipShape(Circle())
+            if allowsInlineDismiss {
+                Button(action: {
+                    presentationMode.wrappedValue.dismiss()
+                }) {
+                    CompatibilityIcon(systemName: "xmark", fallbackText: "×")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(width: 36, height: 36)
+                        .background(Color.white.opacity(0.16))
+                        .clipShape(Circle())
+                }
             }
 
             VStack(alignment: .leading, spacing: 2) {

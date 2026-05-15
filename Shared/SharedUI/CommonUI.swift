@@ -13,6 +13,53 @@ import AppKit
 typealias PlatformImage = NSImage
 #endif
 
+#if os(macOS)
+final class PlayerWindowCoordinator {
+    static let shared = PlayerWindowCoordinator()
+
+    private var window: NSWindow?
+
+    func presentPlayer(api: JellyfinAPI, item: MediaItem) {
+        let hostingView = NSHostingView(rootView: PlayerWindowRootView(api: api, item: item))
+
+        let targetWindow: NSWindow
+        if let existingWindow = self.window {
+            targetWindow = existingWindow
+        } else {
+            let createdWindow = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 1280, height: 760),
+                styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                backing: .buffered,
+                defer: false
+            )
+            createdWindow.isReleasedWhenClosed = false
+            createdWindow.isRestorable = false
+            createdWindow.collectionBehavior = [.fullScreenPrimary, .moveToActiveSpace]
+            createdWindow.backgroundColor = .black
+            createdWindow.minSize = NSSize(width: 960, height: 540)
+            createdWindow.center()
+            self.window = createdWindow
+            targetWindow = createdWindow
+        }
+
+        targetWindow.title = item.name
+        targetWindow.contentView = hostingView
+        targetWindow.makeKeyAndOrderFront(nil)
+        targetWindow.orderFrontRegardless()
+        NSApp.activate(ignoringOtherApps: true)
+    }
+}
+
+private struct PlayerWindowRootView: View {
+    let api: JellyfinAPI
+    let item: MediaItem
+
+    var body: some View {
+        PlayerView(api: api, item: item, allowsInlineDismiss: false)
+    }
+}
+#endif
+
 struct ActivityIndicatorView: View {
     var tint: Color = .accentColor
 
@@ -39,6 +86,38 @@ struct LoadingMessageView: View {
             Text(message)
                 .foregroundColor(.secondary)
         }
+    }
+}
+
+struct PlatformScrollableContainer<Content: View>: View {
+    let axes: Axis.Set
+    let showsIndicators: Bool
+    let content: Content
+
+    init(
+        _ axes: Axis.Set = .vertical,
+        showsIndicators: Bool = true,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.axes = axes
+        self.showsIndicators = showsIndicators
+        self.content = content()
+    }
+
+    var body: some View {
+#if os(macOS)
+        if axes == .vertical {
+            MacScrollContainer(content: content)
+        } else {
+            ScrollView(axes, showsIndicators: showsIndicators) {
+                content
+            }
+        }
+#else
+        ScrollView(axes, showsIndicators: showsIndicators) {
+            content
+        }
+#endif
     }
 }
 
@@ -384,5 +463,59 @@ private struct LegacyActivityIndicator: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSProgressIndicator, context: Context) {}
+}
+
+private struct MacScrollContainer<Content: View>: NSViewRepresentable {
+    let content: Content
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scrollView = NSScrollView()
+        scrollView.drawsBackground = false
+        scrollView.borderType = .noBorder
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = false
+        scrollView.autohidesScrollers = true
+        scrollView.scrollerStyle = .overlay
+        scrollView.verticalScrollElasticity = .allowed
+        scrollView.horizontalScrollElasticity = .none
+
+        let hostingView = NSHostingView(rootView: content)
+        hostingView.translatesAutoresizingMaskIntoConstraints = false
+
+        let documentView = FlippedDocumentView()
+        documentView.translatesAutoresizingMaskIntoConstraints = false
+        documentView.addSubview(hostingView)
+        scrollView.documentView = documentView
+
+        NSLayoutConstraint.activate([
+            hostingView.leadingAnchor.constraint(equalTo: documentView.leadingAnchor),
+            hostingView.trailingAnchor.constraint(equalTo: documentView.trailingAnchor),
+            hostingView.topAnchor.constraint(equalTo: documentView.topAnchor),
+            hostingView.bottomAnchor.constraint(equalTo: documentView.bottomAnchor),
+            hostingView.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor)
+        ])
+
+        context.coordinator.hostingView = hostingView
+        return scrollView
+    }
+
+    func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        context.coordinator.hostingView?.rootView = content
+        context.coordinator.hostingView?.layoutSubtreeIfNeeded()
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    final class Coordinator {
+        var hostingView: NSHostingView<Content>?
+    }
+}
+
+private final class FlippedDocumentView: NSView {
+    override var isFlipped: Bool {
+        true
+    }
 }
 #endif

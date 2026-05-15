@@ -6,7 +6,7 @@
 	<integer>10</integer>
 	<key>logs</key>
 	<dict>
-		<key>CB58914F-30D3-435F-A334-B9906F23DB66</key>
+		<key>DEF0F3B0-8F50-4D36-B375-06382E181D66</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -15,13 +15,13 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>CB58914F-30D3-435F-A334-B9906F23DB66.xcactivitylog</string>
+			<string>DEF0F3B0-8F50-4D36-B375-06382E181D66.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
 			<dict>
 				<key>highLevelStatus</key>
-				<string>E</string>
+				<string>S</string>
 			</dict>
 			<key>schemeIdentifier-containerName</key>
 			<string>JellyPlayer project</string>
@@ -32,13 +32,13 @@
 			<key>signature</key>
 			<string>Building project JellyPlayer with scheme JellyPlayer (macOS) and configuration Debug</string>
 			<key>timeStartedRecording</key>
-			<real>800513706.745368</real>
+			<real>800515845.68237901</real>
 			<key>timeStoppedRecording</key>
-			<real>800513711.02762401</real>
+			<real>800515852.970716</real>
 			<key>title</key>
 			<string>Building project JellyPlayer with scheme JellyPlayer (macOS) and configuration Debug</string>
 			<key>uniqueIdentifier</key>
-			<string>CB58914F-30D3-435F-A334-B9906F23DB66</string>
+			<string>DEF0F3B0-8F50-4D36-B375-06382E181D66</string>
 		</dict>
 	</dict>
 </dict>

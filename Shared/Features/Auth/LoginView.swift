@@ -7,9 +7,16 @@ import SwiftUI
 
 struct LoginView: View {
     @ObservedObject var appModel: AppModel
-    @State private var serverURL = ""
-    @State private var username = ""
-    @State private var password = ""
+    @State private var serverURL: String
+    @State private var username: String
+    @State private var password: String
+
+    init(appModel: AppModel) {
+        self.appModel = appModel
+        _serverURL = State(initialValue: LoginDefaults.serverURL)
+        _username = State(initialValue: LoginDefaults.username)
+        _password = State(initialValue: LoginDefaults.password)
+    }
 
     var body: some View {
         NavigationView {
@@ -73,4 +80,16 @@ struct LoginView: View {
     private func login() {
         appModel.login(serverURL: serverURL, username: username, password: password)
     }
+}
+
+private enum LoginDefaults {
+#if DEBUG
+    static let serverURL = "localhost:8096"
+    static let username = "EchoForger"
+    static let password = "whn20010810"
+#else
+    static let serverURL = ""
+    static let username = ""
+    static let password = ""
+#endif
 }

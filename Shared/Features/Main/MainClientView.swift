@@ -46,7 +46,7 @@ struct HomeView: View {
                 if viewModel.isLoading && viewModel.home == nil {
                     LoadingMessageView(message: "正在加载媒体库…")
                 } else if let home = viewModel.home {
-                    ScrollView {
+                    PlatformScrollableContainer {
                         VStack(alignment: .leading, spacing: 28) {
                             headerCard
 
@@ -156,7 +156,7 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        ScrollView {
+        PlatformScrollableContainer {
             if viewModel.isLoading && viewModel.items.isEmpty {
                 LoadingMessageView(message: "正在读取 \(library.name)…")
                     .padding(.top, 40)
@@ -214,7 +214,7 @@ struct SearchView: View {
                 }
                 .padding(20)
 
-                ScrollView {
+                PlatformScrollableContainer {
                     if query.isEmpty {
                         EmptyStateView(icon: "magnifyingglass", title: "搜索媒体库", message: "输入片名、剧名或单集名称开始搜索。")
                             .padding(.top, 60)
