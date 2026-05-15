@@ -4,19 +4,18 @@
 //
 
 import Foundation
-import Security
 
 final class JellyfinAPI {
     private let urlSession = URLSession(configuration: .default)
     private let decoder = JSONDecoder()
     private let deviceID = UUID().uuidString
-    private var session: JellyfinSession?
+    private var session: CurrentSession?
 
-    func updateSession(_ session: JellyfinSession?) {
+    func updateSession(_ session: CurrentSession?) {
         self.session = session
     }
 
-    func authenticate(serverURL: String, username: String, password: String, completion: @escaping (Result<JellyfinSession, Error>) -> Void) {
+    func authenticate(serverURL: String, username: String, password: String, completion: @escaping (Result<CurrentSession, Error>) -> Void) {
         resolveServerURL(from: serverURL) { [weak self] result in
             guard let self = self else { return }
 
@@ -33,9 +32,11 @@ final class JellyfinAPI {
                         ) { infoResult in
                             switch infoResult {
                             case .success(let publicInfo):
-                                let tokenKey = "jellyfin.\(auth.user.id).\(baseURL.host ?? "server")"
-                                let session = JellyfinSession(
+                                let serverID = StoredServer.makeID(from: baseURL)
+                                let tokenKey = "jellyfin.\(auth.user.id).\(serverID)"
+                                let session = CurrentSession(
                                     serverName: publicInfo.serverName ?? "Jellyfin",
+                                    serverID: serverID,
                                     baseURL: baseURL,
                                     userID: auth.user.id,
                                     username: auth.user.name ?? username,
@@ -518,7 +519,7 @@ final class JellyfinAPI {
         ]
     }
 
-    private func makePlaybackURL(for item: MediaItem, session: JellyfinSession) -> URL? {
+    private func makePlaybackURL(for item: MediaItem, session: CurrentSession) -> URL? {
         let container = item.mediaContainer?.lowercased()
         let mediaSourceID = item.mediaSourceID
 
@@ -548,7 +549,7 @@ final class JellyfinAPI {
         )
     }
 
-    private func playbackURL(from response: PlaybackInfoResponseDTO, fallbackItem: MediaItem, session: JellyfinSession) -> URL? {
+    private func playbackURL(from response: PlaybackInfoResponseDTO, fallbackItem: MediaItem, session: CurrentSession) -> URL? {
         guard let source = response.mediaSources?.first else {
             return makePlaybackURL(for: fallbackItem, session: session)
         }
@@ -576,7 +577,7 @@ final class JellyfinAPI {
         return makePlaybackURL(for: fallbackItem, session: session)
     }
 
-    private func buildURL(session: JellyfinSession, path: String, queryItems: [URLQueryItem]) -> URL? {
+    private func buildURL(session: CurrentSession, path: String, queryItems: [URLQueryItem]) -> URL? {
         var components = URLComponents(url: session.baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
         components?.queryItems = queryItems.filter { item in
             item.value != nil && item.value?.isEmpty == false
@@ -589,7 +590,7 @@ final class JellyfinAPI {
         return ["mp4", "m4v", "mov"].contains(container)
     }
 
-    private func authenticatedPlaybackURL(from rawPath: String, session: JellyfinSession) -> URL? {
+    private func authenticatedPlaybackURL(from rawPath: String, session: CurrentSession) -> URL? {
         let url: URL
         if let absoluteURL = URL(string: rawPath), absoluteURL.scheme != nil {
             url = absoluteURL
@@ -733,71 +734,6 @@ enum JellyfinError: LocalizedError {
         }
 
         return error.localizedDescription
-    }
-}
-
-struct SessionStore {
-    private let key = "jellyplayer.stored.session"
-
-    func load() -> StoredSession? {
-        guard let data = UserDefaults.standard.data(forKey: key) else {
-            return nil
-        }
-        return try? JSONDecoder().decode(StoredSession.self, from: data)
-    }
-
-    func save(_ session: StoredSession) {
-        if let data = try? JSONEncoder().encode(session) {
-            UserDefaults.standard.set(data, forKey: key)
-        }
-    }
-
-    func clear() {
-        UserDefaults.standard.removeObject(forKey: key)
-    }
-}
-
-struct KeychainStore {
-    func saveToken(_ token: String, for key: String) throws {
-        let data = Data(token.utf8)
-        deleteToken(for: key)
-
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrAccount as String: key,
-            kSecValueData as String: data
-        ]
-
-        let status = SecItemAdd(query as CFDictionary, nil)
-        guard status == errSecSuccess else {
-            throw JellyfinError.keychain(status)
-        }
-    }
-
-    func readToken(for key: String) -> String? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrAccount as String: key,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status == errSecSuccess,
-              let data = item as? Data,
-              let token = String(data: data, encoding: .utf8) else {
-            return nil
-        }
-        return token
-    }
-
-    func deleteToken(for key: String) {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrAccount as String: key
-        ]
-        SecItemDelete(query as CFDictionary)
     }
 }
 

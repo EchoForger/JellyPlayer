@@ -39,7 +39,7 @@ private enum MainSection: String, CaseIterable, Identifiable {
 
 struct MainClientView: View {
     @ObservedObject var appModel: AppModel
-    let session: JellyfinSession
+    let session: CurrentSession
 
 #if os(macOS)
     @State private var selectedSection: MainSection = .home
@@ -186,13 +186,13 @@ struct MainClientView: View {
 
 struct HomeView: View {
     let api: JellyfinAPI
-    let session: JellyfinSession
+    let session: CurrentSession
     let usesDashboardChrome: Bool
     @ObservedObject private var viewModel: HomeViewModel
     @State private var selectedHeroItem: MediaItem?
     @State private var isPresentingHeroPlayer = false
 
-    init(api: JellyfinAPI, session: JellyfinSession, usesDashboardChrome: Bool = false) {
+    init(api: JellyfinAPI, session: CurrentSession, usesDashboardChrome: Bool = false) {
         self.api = api
         self.session = session
         self.usesDashboardChrome = usesDashboardChrome

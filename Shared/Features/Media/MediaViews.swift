@@ -465,11 +465,11 @@ private struct LegacyMacVideoPlayer: NSViewRepresentable {
 
 struct SettingsView: View {
     @ObservedObject var appModel: AppModel
-    let session: JellyfinSession
+    let session: CurrentSession
     let usesDashboardChrome: Bool
     @State private var copyFeedback = ""
 
-    init(appModel: AppModel, session: JellyfinSession, usesDashboardChrome: Bool = false) {
+    init(appModel: AppModel, session: CurrentSession, usesDashboardChrome: Bool = false) {
         self.appModel = appModel
         self.session = session
         self.usesDashboardChrome = usesDashboardChrome

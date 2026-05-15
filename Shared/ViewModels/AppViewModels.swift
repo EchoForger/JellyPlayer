@@ -5,19 +5,24 @@
 
 import SwiftUI
 import AVKit
+import Security
 
 final class AppModel: ObservableObject {
-    @Published var session: JellyfinSession?
+    @Published var session: CurrentSession?
     @Published var isRestoringSession = true
     @Published var isAuthenticating = false
     @Published var activeErrorMessage: String?
 
     let api = JellyfinAPI()
-    private let sessionStore = SessionStore()
+    private let sessionStore = SessionSnapshotStore()
     private let keychain = KeychainStore()
     private let loginDraftStore = LoginDraftStore()
+    private let serverStore = ServerStore()
+    private let recentUsersStore = RecentUsersStore()
+    private let preferencesStore = PreferencesStore()
 
     init() {
+        preferencesStore.ensureInitialized()
         restoreSession()
     }
 
@@ -28,11 +33,22 @@ final class AppModel: ObservableObject {
     func restoreSession() {
         defer { isRestoringSession = false }
 
-        guard let storedSession = sessionStore.load(),
-              let token = keychain.readToken(for: storedSession.tokenKey) else {
+        guard let storedSession = sessionStore.load() else {
             return
         }
 
+        guard storedSession.isComplete else {
+            clearInvalidRestoredSession(storedSession)
+            return
+        }
+
+        guard let token = keychain.readToken(for: storedSession.tokenKey),
+              !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            sessionStore.clear()
+            return
+        }
+
+        sessionStore.save(storedSession)
         let restoredSession = storedSession.withToken(token)
         session = restoredSession
         api.updateSession(restoredSession)
@@ -50,14 +66,32 @@ final class AppModel: ObservableObject {
                 case .success(let session):
                     do {
                         try self.keychain.saveToken(session.accessToken, for: session.tokenKey)
-                        self.sessionStore.save(session.withoutToken)
+                        self.sessionStore.save(session.storedSession)
                         self.loginDraftStore.save(
                             LoginDraft(
                                 serverURL: session.baseURL.absoluteString,
                                 username: session.username
                             )
                         )
+                        self.serverStore.upsert(
+                            StoredServer(
+                                id: session.serverID,
+                                name: session.serverName,
+                                baseURL: session.baseURL,
+                                lastLoginAt: Date()
+                            )
+                        )
+                        self.recentUsersStore.recordLogin(
+                            RecentUserLogin(
+                                serverID: session.serverID,
+                                userID: session.userID,
+                                username: session.username,
+                                lastLoginAt: Date()
+                            )
+                        )
+                        self.preferencesStore.ensureUserPreferences(for: session.userID)
                         self.session = session
+                        self.api.updateSession(session)
                     } catch {
                         self.activeErrorMessage = JellyfinError.readableMessage(for: error)
                     }
@@ -76,22 +110,298 @@ final class AppModel: ObservableObject {
         api.updateSession(nil)
         session = nil
     }
+
+    private func clearInvalidRestoredSession(_ storedSession: StoredSession) {
+        if !storedSession.tokenKey.isEmpty {
+            keychain.deleteToken(for: storedSession.tokenKey)
+        }
+        sessionStore.clear()
+        api.updateSession(nil)
+        session = nil
+    }
 }
 
 struct LoginDraftStore {
-    private let key = "jellyplayer.login.draft"
+    private let key = "jellyplayer.storage.login-draft"
+    private let legacyKey = "jellyplayer.login.draft"
 
     func load() -> LoginDraft? {
-        guard let data = UserDefaults.standard.data(forKey: key) else {
+        guard let data = UserDefaults.standard.data(forKey: key)
+            ?? UserDefaults.standard.data(forKey: legacyKey) else {
             return nil
         }
+
+        if let envelope = try? JSONDecoder().decode(LoginDraftEnvelope.self, from: data) {
+            return envelope.draft
+        }
+
         return try? JSONDecoder().decode(LoginDraft.self, from: data)
     }
 
     func save(_ draft: LoginDraft) {
-        if let data = try? JSONEncoder().encode(draft) {
+        let envelope = LoginDraftEnvelope(
+            schemaVersion: StorageSchemaVersion.loginDraft,
+            draft: draft
+        )
+
+        if let data = try? JSONEncoder().encode(envelope) {
+            UserDefaults.standard.set(data, forKey: key)
+            UserDefaults.standard.removeObject(forKey: legacyKey)
+        }
+    }
+
+    func clear() {
+        UserDefaults.standard.removeObject(forKey: key)
+    }
+}
+
+struct SessionSnapshotStore {
+    private let key = "jellyplayer.storage.session"
+    private let legacyKey = "jellyplayer.stored.session"
+
+    func load() -> StoredSession? {
+        guard let data = UserDefaults.standard.data(forKey: key)
+            ?? UserDefaults.standard.data(forKey: legacyKey) else {
+            return nil
+        }
+
+        if let envelope = try? JSONDecoder().decode(SessionSnapshotEnvelope.self, from: data) {
+            return envelope.session
+        }
+
+        if let legacySession = try? JSONDecoder().decode(LegacyStoredSession.self, from: data) {
+            return legacySession.upgraded
+        }
+
+        return try? JSONDecoder().decode(StoredSession.self, from: data)
+    }
+
+    func save(_ session: StoredSession) {
+        let envelope = SessionSnapshotEnvelope(
+            schemaVersion: StorageSchemaVersion.session,
+            session: session
+        )
+
+        if let data = try? JSONEncoder().encode(envelope) {
+            UserDefaults.standard.set(data, forKey: key)
+            UserDefaults.standard.removeObject(forKey: legacyKey)
+        }
+    }
+
+    func clear() {
+        UserDefaults.standard.removeObject(forKey: key)
+        UserDefaults.standard.removeObject(forKey: legacyKey)
+    }
+}
+
+struct ServerStore {
+    private let key = "jellyplayer.storage.servers"
+
+    func load() -> [StoredServer] {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let envelope = try? JSONDecoder().decode(ServerCatalogEnvelope.self, from: data) else {
+            return []
+        }
+
+        return envelope.servers.sorted { $0.lastLoginAt > $1.lastLoginAt }
+    }
+
+    func upsert(_ server: StoredServer) {
+        var servers = load().filter { $0.id != server.id }
+        servers.append(server)
+        save(servers.sorted { $0.lastLoginAt > $1.lastLoginAt })
+    }
+
+    private func save(_ servers: [StoredServer]) {
+        let envelope = ServerCatalogEnvelope(
+            schemaVersion: StorageSchemaVersion.servers,
+            servers: servers
+        )
+
+        if let data = try? JSONEncoder().encode(envelope) {
             UserDefaults.standard.set(data, forKey: key)
         }
+    }
+}
+
+struct RecentUsersStore {
+    private let key = "jellyplayer.storage.recent-users"
+    private let maxCount = 20
+
+    func load() -> [RecentUserLogin] {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let envelope = try? JSONDecoder().decode(RecentUsersEnvelope.self, from: data) else {
+            return []
+        }
+
+        return envelope.users.sorted { $0.lastLoginAt > $1.lastLoginAt }
+    }
+
+    func recordLogin(_ login: RecentUserLogin) {
+        var users = load().filter { $0.id != login.id }
+        users.append(login)
+        let sortedUsers = users
+            .sorted { $0.lastLoginAt > $1.lastLoginAt }
+            .prefix(maxCount)
+        save(Array(sortedUsers))
+    }
+
+    private func save(_ users: [RecentUserLogin]) {
+        let envelope = RecentUsersEnvelope(
+            schemaVersion: StorageSchemaVersion.recentUsers,
+            users: users
+        )
+
+        if let data = try? JSONEncoder().encode(envelope) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+}
+
+struct PreferencesStore {
+    private let key = "jellyplayer.storage.preferences"
+
+    func load() -> PreferencesSnapshot {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let envelope = try? JSONDecoder().decode(PreferencesEnvelope.self, from: data) else {
+            return PreferencesSnapshot()
+        }
+
+        return envelope.snapshot
+    }
+
+    func ensureInitialized() {
+        save(load())
+    }
+
+    func ensureUserPreferences(for userID: String) {
+        var snapshot = load()
+        if snapshot.users[userID] == nil {
+            snapshot.users[userID] = UserPreferences(userID: userID)
+            save(snapshot)
+        }
+    }
+
+    func updateAppPreferences(_ mutate: (inout AppPreferences) -> Void) {
+        var snapshot = load()
+        mutate(&snapshot.app)
+        save(snapshot)
+    }
+
+    func updateUserPreferences(userID: String, _ mutate: (inout UserPreferences) -> Void) {
+        var snapshot = load()
+        var preferences = snapshot.users[userID] ?? UserPreferences(userID: userID)
+        mutate(&preferences)
+        snapshot.users[userID] = preferences
+        save(snapshot)
+    }
+
+    func updateLibraryPreferences(userID: String, libraryID: String, _ mutate: (inout LibraryPreferences) -> Void) {
+        var snapshot = load()
+        let key = "\(userID):\(libraryID)"
+        var preferences = snapshot.libraries[key] ?? LibraryPreferences(userID: userID, libraryID: libraryID)
+        mutate(&preferences)
+        snapshot.libraries[key] = preferences
+        save(snapshot)
+    }
+
+    private func save(_ snapshot: PreferencesSnapshot) {
+        let envelope = PreferencesEnvelope(
+            schemaVersion: StorageSchemaVersion.preferences,
+            snapshot: snapshot
+        )
+
+        if let data = try? JSONEncoder().encode(envelope) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+}
+
+struct LoginDraftEnvelope: Codable {
+    let schemaVersion: Int
+    let draft: LoginDraft
+}
+
+struct SessionSnapshotEnvelope: Codable {
+    let schemaVersion: Int
+    let session: StoredSession
+}
+
+struct LegacyStoredSession: Codable {
+    let serverName: String
+    let baseURL: URL
+    let userID: String
+    let username: String
+    let tokenKey: String
+
+    var upgraded: StoredSession {
+        StoredSession(
+            serverName: serverName,
+            serverID: StoredServer.makeID(from: baseURL),
+            baseURL: baseURL,
+            userID: userID,
+            username: username,
+            tokenKey: tokenKey
+        )
+    }
+}
+
+struct ServerCatalogEnvelope: Codable {
+    let schemaVersion: Int
+    let servers: [StoredServer]
+}
+
+struct RecentUsersEnvelope: Codable {
+    let schemaVersion: Int
+    let users: [RecentUserLogin]
+}
+
+struct PreferencesEnvelope: Codable {
+    let schemaVersion: Int
+    let snapshot: PreferencesSnapshot
+}
+
+struct KeychainStore {
+    func saveToken(_ token: String, for key: String) throws {
+        let data = Data(token.utf8)
+        deleteToken(for: key)
+
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: key,
+            kSecValueData as String: data
+        ]
+
+        let status = SecItemAdd(query as CFDictionary, nil)
+        guard status == errSecSuccess else {
+            throw JellyfinError.keychain(status)
+        }
+    }
+
+    func readToken(for key: String) -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: key,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        guard status == errSecSuccess,
+              let data = item as? Data,
+              let token = String(data: data, encoding: .utf8) else {
+            return nil
+        }
+        return token
+    }
+
+    func deleteToken(for key: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: key
+        ]
+        SecItemDelete(query as CFDictionary)
     }
 }
 
