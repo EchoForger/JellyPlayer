@@ -125,12 +125,110 @@ struct PlatformScrollableContainer<Content: View>: View {
             }
         }
 #else
-        ScrollView(axes, showsIndicators: showsIndicators) {
-            content
+        if axes == .horizontal {
+            DirectionalLockHorizontalScrollView(showsIndicators: showsIndicators) {
+                content
+            }
+        } else {
+            ScrollView(axes, showsIndicators: showsIndicators) {
+                content
+            }
         }
 #endif
     }
 }
+
+#if os(iOS)
+private struct DirectionalLockHorizontalScrollView<Content: View>: UIViewRepresentable {
+    let showsIndicators: Bool
+    let content: Content
+
+    init(showsIndicators: Bool, @ViewBuilder content: () -> Content) {
+        self.showsIndicators = showsIndicators
+        self.content = content()
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(rootView: content)
+    }
+
+    func makeUIView(context: Context) -> DirectionalLockScrollView {
+        let scrollView = DirectionalLockScrollView(scrollAxis: .horizontal)
+        scrollView.delegate = context.coordinator
+        scrollView.showsHorizontalScrollIndicator = showsIndicators
+        scrollView.showsVerticalScrollIndicator = false
+        scrollView.alwaysBounceHorizontal = true
+        scrollView.alwaysBounceVertical = false
+        scrollView.directionalLockEnabled = true
+        scrollView.bounces = true
+        scrollView.backgroundColor = .clear
+
+        let hostedView = context.coordinator.hostingController.view
+        hostedView.translatesAutoresizingMaskIntoConstraints = false
+        hostedView.backgroundColor = .clear
+        scrollView.addSubview(hostedView)
+
+        NSLayoutConstraint.activate([
+            hostedView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            hostedView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            hostedView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            hostedView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            hostedView.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor)
+        ])
+
+        return scrollView
+    }
+
+    func updateUIView(_ scrollView: DirectionalLockScrollView, context: Context) {
+        context.coordinator.hostingController.rootView = content
+        scrollView.showsHorizontalScrollIndicator = showsIndicators
+    }
+
+    final class Coordinator: NSObject, UIScrollViewDelegate {
+        let hostingController: UIHostingController<Content>
+
+        init(rootView: Content) {
+            hostingController = UIHostingController(rootView: rootView)
+            hostingController.view.backgroundColor = .clear
+        }
+    }
+}
+
+private final class DirectionalLockScrollView: UIScrollView, UIGestureRecognizerDelegate {
+    enum ScrollAxis {
+        case horizontal
+        case vertical
+    }
+
+    private let scrollAxis: ScrollAxis
+
+    init(scrollAxis: ScrollAxis) {
+        self.scrollAxis = scrollAxis
+        super.init(frame: .zero)
+        panGestureRecognizer.delegate = self
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === panGestureRecognizer,
+              let panGesture = gestureRecognizer as? UIPanGestureRecognizer else {
+            return true
+        }
+
+        let velocity = panGesture.velocity(in: self)
+        switch scrollAxis {
+        case .horizontal:
+            return abs(velocity.x) > abs(velocity.y)
+        case .vertical:
+            return abs(velocity.y) > abs(velocity.x)
+        }
+    }
+}
+#endif
 
 struct CompatibilityIcon: View {
     let systemName: String

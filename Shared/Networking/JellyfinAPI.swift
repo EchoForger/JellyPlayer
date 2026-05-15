@@ -469,8 +469,6 @@ final class JellyfinAPI {
 
         let payload: [String: Any] = [
             "UserId": session.userID,
-            "MaxStreamingBitrate": 12_000_000,
-            "MaxAudioChannels": 2,
             "EnableDirectPlay": true,
             "EnableDirectStream": true,
             "EnableTranscoding": true,
@@ -545,8 +543,7 @@ final class JellyfinAPI {
                 URLQueryItem(name: "deviceId", value: deviceID),
                 URLQueryItem(name: "mediaSourceId", value: mediaSourceID),
                 URLQueryItem(name: "VideoCodec", value: "h264"),
-                URLQueryItem(name: "AudioCodec", value: "aac"),
-                URLQueryItem(name: "MaxStreamingBitrate", value: "12000000")
+                URLQueryItem(name: "AudioCodec", value: "aac")
             ]
         )
     }
@@ -554,12 +551,6 @@ final class JellyfinAPI {
     private func playbackURL(from response: PlaybackInfoResponseDTO, fallbackItem: MediaItem, session: JellyfinSession) -> URL? {
         guard let source = response.mediaSources?.first else {
             return makePlaybackURL(for: fallbackItem, session: session)
-        }
-
-        if let transcodingURL = source.transcodingURL,
-           let url = authenticatedPlaybackURL(from: transcodingURL, session: session) {
-            print("JellyPlayer playback selected transcoding url:", url.absoluteString)
-            return url
         }
 
         if let directStreamURL = source.directStreamURL,
@@ -573,6 +564,12 @@ final class JellyfinAPI {
            isAVPlayerNativeContainer(source.container?.lowercased()),
            let url = authenticatedPlaybackURL(from: path, session: session) {
             print("JellyPlayer playback selected direct play path:", url.absoluteString)
+            return url
+        }
+
+        if let transcodingURL = source.transcodingURL,
+           let url = authenticatedPlaybackURL(from: transcodingURL, session: session) {
+            print("JellyPlayer playback selected transcoding url:", url.absoluteString)
             return url
         }
 
