@@ -159,11 +159,13 @@ private struct DirectionalLockHorizontalScrollView<Content: View>: UIViewReprese
         scrollView.showsVerticalScrollIndicator = false
         scrollView.alwaysBounceHorizontal = true
         scrollView.alwaysBounceVertical = false
-        scrollView.directionalLockEnabled = true
+        scrollView.isDirectionalLockEnabled = true
         scrollView.bounces = true
         scrollView.backgroundColor = .clear
 
-        let hostedView = context.coordinator.hostingController.view
+        guard let hostedView = context.coordinator.hostingController.view else {
+            return scrollView
+        }
         hostedView.translatesAutoresizingMaskIntoConstraints = false
         hostedView.backgroundColor = .clear
         scrollView.addSubview(hostedView)
@@ -213,7 +215,7 @@ private final class DirectionalLockScrollView: UIScrollView, UIGestureRecognizer
         fatalError("init(coder:) has not been implemented")
     }
 
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard gestureRecognizer === panGestureRecognizer,
               let panGesture = gestureRecognizer as? UIPanGestureRecognizer else {
             return true

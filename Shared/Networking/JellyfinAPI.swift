@@ -228,16 +228,19 @@ final class JellyfinAPI {
 
         requestPlaybackInfo(for: item) { [weak self] result in
             guard let self = self else { return }
+            let playbackPolicy = PlaybackPolicy(session: session, deviceID: self.deviceID)
             switch result {
             case .success(let response):
-                if let url = self.playbackURL(from: response, fallbackItem: item, session: session) {
-                    completion(.success(url))
+                if let decision = playbackPolicy.decision(for: response, fallbackItem: item) {
+                    self.logPlaybackDecision(decision, for: item)
+                    completion(.success(decision.url))
                 } else {
                     self.fetchPlaybackItem(itemID: item.id) { fallbackResult in
                         switch fallbackResult {
                         case .success(let refreshedItem):
-                            if let url = self.makePlaybackURL(for: refreshedItem, session: session) {
-                                completion(.success(url))
+                            if let decision = playbackPolicy.fallbackDecision(for: refreshedItem) {
+                                self.logPlaybackDecision(decision, for: item)
+                                completion(.success(decision.url))
                             } else {
                                 completion(.failure(JellyfinError.invalidResponse("服务器没有返回可播放的媒体源")))
                             }
@@ -250,8 +253,9 @@ final class JellyfinAPI {
                 self.fetchPlaybackItem(itemID: item.id) { fallbackResult in
                     switch fallbackResult {
                     case .success(let refreshedItem):
-                        if let url = self.makePlaybackURL(for: refreshedItem, session: session) {
-                            completion(.success(url))
+                        if let decision = playbackPolicy.fallbackDecision(for: refreshedItem) {
+                            self.logPlaybackDecision(decision, for: item)
+                            completion(.success(decision.url))
                         } else {
                             completion(.failure(error))
                         }
@@ -518,99 +522,15 @@ final class JellyfinAPI {
         ]
     }
 
-    private func makePlaybackURL(for item: MediaItem, session: JellyfinSession) -> URL? {
-        let container = item.mediaContainer?.lowercased()
-        let mediaSourceID = item.mediaSourceID
-
-        if isAVPlayerNativeContainer(container) {
-            return buildURL(
-                session: session,
-                path: "Videos/\(item.id)/stream.\(container ?? "mp4")",
-                queryItems: [
-                    URLQueryItem(name: "static", value: "true"),
-                    URLQueryItem(name: "api_key", value: session.accessToken),
-                    URLQueryItem(name: "deviceId", value: deviceID),
-                    URLQueryItem(name: "mediaSourceId", value: mediaSourceID)
-                ]
-            )
-        }
-
-        return buildURL(
-            session: session,
-            path: "Videos/\(item.id)/master.m3u8",
-            queryItems: [
-                URLQueryItem(name: "api_key", value: session.accessToken),
-                URLQueryItem(name: "deviceId", value: deviceID),
-                URLQueryItem(name: "mediaSourceId", value: mediaSourceID),
-                URLQueryItem(name: "VideoCodec", value: "h264"),
-                URLQueryItem(name: "AudioCodec", value: "aac")
-            ]
+    private func logPlaybackDecision(_ decision: PlaybackDecision, for item: MediaItem) {
+        print(
+            "JellyPlayer playback decision:",
+            "item=\(item.id)",
+            "kind=\(decision.kind.rawValue)",
+            "mediaSourceId=\(decision.mediaSourceID ?? "nil")",
+            "reason=\(decision.reason)",
+            "url=\(decision.url.absoluteString)"
         )
-    }
-
-    private func playbackURL(from response: PlaybackInfoResponseDTO, fallbackItem: MediaItem, session: JellyfinSession) -> URL? {
-        guard let source = response.mediaSources?.first else {
-            return makePlaybackURL(for: fallbackItem, session: session)
-        }
-
-        if let directStreamURL = source.directStreamURL,
-           let url = authenticatedPlaybackURL(from: directStreamURL, session: session) {
-            print("JellyPlayer playback selected direct stream url:", url.absoluteString)
-            return url
-        }
-
-        if let path = source.path,
-           source.supportsDirectPlay == true,
-           isAVPlayerNativeContainer(source.container?.lowercased()),
-           let url = authenticatedPlaybackURL(from: path, session: session) {
-            print("JellyPlayer playback selected direct play path:", url.absoluteString)
-            return url
-        }
-
-        if let transcodingURL = source.transcodingURL,
-           let url = authenticatedPlaybackURL(from: transcodingURL, session: session) {
-            print("JellyPlayer playback selected transcoding url:", url.absoluteString)
-            return url
-        }
-
-        return makePlaybackURL(for: fallbackItem, session: session)
-    }
-
-    private func buildURL(session: JellyfinSession, path: String, queryItems: [URLQueryItem]) -> URL? {
-        var components = URLComponents(url: session.baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
-        components?.queryItems = queryItems.filter { item in
-            item.value != nil && item.value?.isEmpty == false
-        }
-        return components?.url
-    }
-
-    private func isAVPlayerNativeContainer(_ container: String?) -> Bool {
-        guard let container = container else { return false }
-        return ["mp4", "m4v", "mov"].contains(container)
-    }
-
-    private func authenticatedPlaybackURL(from rawPath: String, session: JellyfinSession) -> URL? {
-        let url: URL
-        if let absoluteURL = URL(string: rawPath), absoluteURL.scheme != nil {
-            url = absoluteURL
-        } else {
-            let normalizedPath = rawPath.hasPrefix("/") ? String(rawPath.dropFirst()) : rawPath
-            url = session.baseURL.appendingPathComponent(normalizedPath)
-        }
-
-        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
-            return nil
-        }
-
-        var queryItems = components.queryItems ?? []
-        if !queryItems.contains(where: { $0.name.lowercased() == "api_key" }) {
-            queryItems.append(URLQueryItem(name: "api_key", value: session.accessToken))
-        }
-        if !queryItems.contains(where: { $0.name.lowercased() == "deviceid" }) {
-            queryItems.append(URLQueryItem(name: "deviceId", value: deviceID))
-        }
-        components.queryItems = queryItems
-        return components.url
     }
 
     private func request<T: Decodable>(

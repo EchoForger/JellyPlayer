@@ -29,6 +29,8 @@
 		A200000C2FB70000001A6999 /* JellyfinModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000052FB70000001A6999 /* JellyfinModels.swift */; };
 		A200000D2FB70000001A6999 /* JellyfinAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000062FB70000001A6999 /* JellyfinAPI.swift */; };
 		A200000E2FB70000001A6999 /* JellyfinAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000062FB70000001A6999 /* JellyfinAPI.swift */; };
+		A200000F2FB70000001A6999 /* PlaybackDecision.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000072FB70000001A6999 /* PlaybackDecision.swift */; };
+		A20000102FB70000001A6999 /* PlaybackDecision.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000072FB70000001A6999 /* PlaybackDecision.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +72,7 @@
 		A10000042FB70000001A6999 /* AppViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewModels.swift; sourceTree = "<group>"; };
 		A10000052FB70000001A6999 /* JellyfinModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinModels.swift; sourceTree = "<group>"; };
 		A10000062FB70000001A6999 /* JellyfinAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinAPI.swift; sourceTree = "<group>"; };
+		A10000072FB70000001A6999 /* PlaybackDecision.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackDecision.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +161,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000052FB70000001A6999 /* JellyfinModels.swift */,
+				A10000072FB70000001A6999 /* PlaybackDecision.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -401,6 +405,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A200000D2FB70000001A6999 /* JellyfinAPI.swift in Sources */,
+				A200000F2FB70000001A6999 /* PlaybackDecision.swift in Sources */,
 				A200000B2FB70000001A6999 /* JellyfinModels.swift in Sources */,
 				A20000092FB70000001A6999 /* AppViewModels.swift in Sources */,
 				A20000072FB70000001A6999 /* CommonUI.swift in Sources */,
@@ -417,6 +422,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A200000E2FB70000001A6999 /* JellyfinAPI.swift in Sources */,
+				A20000102FB70000001A6999 /* PlaybackDecision.swift in Sources */,
 				A200000C2FB70000001A6999 /* JellyfinModels.swift in Sources */,
 				A200000A2FB70000001A6999 /* AppViewModels.swift in Sources */,
 				A20000082FB70000001A6999 /* CommonUI.swift in Sources */,

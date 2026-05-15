@@ -16,15 +16,15 @@
 ### P0
 
 - [ ] 播放决策层
-  - [ ] 新建 `PlaybackPolicy`
-  - [ ] 新建 `PlaybackDecision`，明确 `directPlay / directStream / transcode / fallback`
-  - [ ] 把 `JellyfinAPI.preparePlaybackURL` 的选择逻辑迁移到播放策略层
-  - [ ] 为播放决策增加调试信息，记录为什么选中当前播放方式
-  - [ ] 把“默认原始清晰度优先”写成显式规则
+  - [x] 新建 `PlaybackPolicy`
+  - [x] 新建 `PlaybackDecision`，明确 `directPlay / directStream / transcode / fallback`
+  - [x] 把 `JellyfinAPI.preparePlaybackURL` 的选择逻辑迁移到播放策略层
+  - [x] 为播放决策增加调试信息，记录为什么选中当前播放方式
+  - [x] 把“默认原始清晰度优先”写成显式规则
   - [ ] 增加“允许转码兜底”的策略开关
   - [ ] 为字幕参与播放决策预留入口
   - [ ] 为音轨参与播放决策预留入口
-  - [ ] 为播放链路补日志
+  - [x] 为播放链路补日志
   - [ ] 为播放准备流程补单元测试
 
 - [ ] 会话 / 存储层
